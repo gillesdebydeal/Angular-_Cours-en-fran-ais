@@ -1,1 +1,10 @@
 /* You can add global styles to this file, and also import other style files */
+body { 
+margin-left: 50px;
+}
+
+.approot {
+  border: 2px solid rgb(154, 181, 231);
+  padding: 10px;
+  background-color: rgb(235, 243, 255);
+}

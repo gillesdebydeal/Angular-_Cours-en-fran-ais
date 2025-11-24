@@ -1,6 +1,2254 @@
-import { bootstrapApplication } from '@angular/platform-browser';
-import { appConfig } from './app/app.config';
-import { App } from './app/app';
 
-bootstrapApplication(App, appConfig)
-  .catch((err) => console.error(err));
+//----------------Angular : Premiers pas------------------------------
+
+// Pour utiliser Angular, vous avez besoin de npm, qui est inclus avec Node.js.
+
+//----------------Vérifier Node.js------------------------------
+// Les outils d'Angular (l'interface de ligne de commande et les outils de construction) fonctionnent sous Node.js et utilisent npm pour installer les packages.
+
+// Exécutez ces commandes pour vérifier que Node.js et npm sont installés et présents dans votre PATH :
+// node -v
+// Ceci affiche la version de Node.js installée, comme ceci :
+
+// v20.x.x
+// Angular fonctionne mieux avec la version LTS (Long Term Support) actuelle (18 ou 20).
+
+
+// Vous pouvez également consulter npm :
+
+// npm -v
+// npm est le gestionnaire de paquets de Node.
+
+// Cela affiche votre version npm, comme ceci :
+
+// 10.x.x
+// npm devrait être installé automatiquement avec Node.js.
+
+
+//----------------Installez Angular CLI------------------------------
+// L'interface de ligne de commande Angular (Angular CLI) est l'outil officiel pour créer, compiler et déployer des applications Angular.
+// L'interface de ligne de commande (CLI) permet de créer des projets, d'exécuter un serveur de développement et de fournir des commandes utiles.
+// Installez l'interface de ligne de commande Angular (Angular CLI) globalement :
+
+// npm install -g @angular/cli
+// Son installation globale rend la ngcommande disponible partout.
+
+// Vous pouvez également l'utiliser npx sans installation globale.
+// Si vous rencontrez des erreurs d'autorisation, utilisez npx ou exécutez votre terminal avec des droits d'administrateur.
+
+
+//----------------Vérifier l'interface de ligne de commande Angular------------------------------
+// Vérifiez l'installation pour vous assurer ng qu'elle figure dans votre PATH et que les versions sont compatibles.
+
+// ng version
+// Affiche les versions d'Angular CLI, de Node.js et du package Angular afin que vous puissiez confirmer l'installation :
+
+// Angular CLI: 18.x.x
+// Node: 20.x.x
+// Package Manager: npm 10.x.x
+// PATHest la liste des dossiers dans lesquels votre système recherche des commandes comme ng.
+
+//----------------Créer une application Angular------------------------------
+// Créez un projet nommé my-angular-app:
+
+// ng new my-angular-app
+// Cela crée les fichiers et dossiers du projet et installe les dépendances.
+
+// Cela peut prendre quelques minutes et vous posera quelques questions (voir les choix recommandés ci-dessous).
+
+// Choix recommandés lorsque le système vous y invite :
+
+// Format de la feuille de style : CSS (vous pouvez la modifier ultérieurement)
+// Rendu côté serveur (SSR) : Non pour le moment (vous pouvez l’ajouter ultérieurement avec ng add @angular/ssr)
+// Application sans zone : Non pour le moment (vous pourrez modifier ce point ultérieurement ng add @angular/zoneless).
+// Autres invites : conserver les valeurs par défaut
+// Si vous ne souhaitez pas installer l'interface de ligne de commande globalement, vous pouvez utilisernpx :
+
+// npx @angular/cli@latest new my-angular-app
+
+
+//----------------Exécuter l'application Angular------------------------------
+// cd my-angular-app
+// ng serve
+// cd accède à votre nouveau dossier de projet.
+
+// ng serve Il lance un serveur de développement local et surveille les modifications.
+
+// La première construction peut prendre une minute.
+
+// ✔ Compiled successfully. ✔ Browser application bundle generation complete.
+// Vous pouvez ajouter l' --openoption pour ouvrir automatiquement l'application dans votre navigateur par défaut :
+
+// ng serve --open
+// Par défaut, le serveur de développement s'exécute sur http://localhost:4200.
+
+
+//----------------Application Angular First------------------------------
+
+import { CommonModule } from '@angular/common';
+import { Component, computed, Directive, EventEmitter, HostBinding, HostListener, Input, OnDestroy, OnInit, Output, signal, } from '@angular/core';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { provideRouter, RouterLink, RouterOutlet, withHashLocation } from '@angular/router';
+
+
+// Petit guide rapide : composants
+
+// Un composant est une classe qui contrôle une vue (son modèle).
+// Chaque composant possède un sélecteur (par exemple, app-root) que vous placez dans le HTML.
+// Le composant racine s'affiche à l'intérieur index.html de 's <app-root>.
+
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  template: `<h1>Hello, {{ name }}!</h1>`
+})
+class App { name = 'Angular 20'; }
+
+bootstrapApplication(App);
+
+// L'interpolation met à jour automatiquement la vue lorsque la propriété du composant change.
+
+// Conseil : Utilisez des expressions simples.
+// Pour optimiser les performances, utilisez les propriétés plutôt que d'appeler directement les méthodes dans les modèles.
+
+// --------------------Fichiers clés dans un espace de travail Angular minimal --------------------------
+
+// src/main.ts- Lance l'application avec bootstrapApplication.
+// src/app/app.component.ts- Composant racine (le cas échéant). Vous pouvez également définir la racine directement dans le fichier main.ts.
+// src/app/- Là où vous ajoutez vos composants et fonctionnalités.
+// src/index.html- Page hôte qui contient <app-root>.
+// src/styles.css- Styles globaux pour l'application.
+// angular.json- Configuration de l'espace de travail Angular (compilation, déploiement, test).
+// package.json- Scripts et dépendances.
+
+
+// Comment fonctionnent les modèles
+// Rendu initial : Angular crée le composant et traite le modèle, en établissant les liaisons entre le DOM et les champs du composant.
+// Détection des changements : lors d’événements utilisateur, de minuteurs ou de travaux asynchrones, Angular réévalue les expressions de modèle et met à jour uniquement ce qui a changé.
+// Directives : Créer/détruire des vues intégrées (fragments DOM) en fonction de l'état.
+// Flux de liaison : l’interpolation/liaison de propriétés transmet les données à la vue. La liaison d’événements capture les événements du navigateur et les renvoie au composant.
+// Remarque : L'interpolation échappe au HTML.
+
+// Utilisez les liaisons de propriétés/attributs pour les attributs dynamiques. Cela permet ?.d'éviter les erreurs de valeur nulle.
+
+
+
+@Component({
+  selector: 'app-root2',
+  standalone: true,
+  template: `
+    <h3>Hello {{ name }}</h3>
+    <button (click)="name = 'Angular'">Reset</button>
+  `
+})
+export class App2 {
+  name = 'World';
+}
+
+bootstrapApplication(App2);
+
+// Exemple expliqué
+// {{ name }}L'interpolation lit le namechamp et l'insère sous forme de texte.
+// (click)La liaison d'événements met à jour l'état du composant lorsque l'on clique sur le bouton.
+// Remarque : Les expressions de modèle s’exécutent dans le contexte du composant.
+
+// Veillez à ce qu'elles soient rapides et sans effets secondaires ; effectuez les opérations dans la classe, et non directement dans le modèle.
+
+// Éléments essentiels du modèle
+// Concepts clés :
+
+// Les modèles sont le code HTML qu'Angular génère pour un composant.
+// Liaisons : interpolation {{ ... }}, propriété [prop]et événement (event).
+// Références de modèle : noms locaux permettant #boxde référencer des éléments ou des directives.
+// Les directives structurelles ( *ngIf, *ngFor) modifient la mise en page du DOM.
+
+// <p>Hello {{ name }}</p>
+// <img [src]="url" (error)="onMissing()">
+// <input #box (input)="save(box.value)">
+// <li *ngFor="let item of items; index as i">{{ i }}. {{ item }}</li>
+
+// Explication du code
+// {{ name }}: Interpolation de texte.
+// [src]: Liaison de propriété pour définir une propriété d'élément.
+// (error): Liaison d'événements pour réagir à l'événement d'erreur d'image.
+// #boxVariable de référence de modèle ; box.valuelit la valeur d'entrée actuelle.
+// *ngFor ... index as iDirective structurelle permettant de boucler avec un index commençant à zéro.
+
+
+
+//----------------Modèles Angular : Interpolation------------------------------
+
+// Afficher les valeurs des composants avec {{ ... }}.
+
+// Qu'est-ce que l'interpolation ?
+// Affiche les valeurs des composants dans le DOM avec des doubles accolades.
+// Lisez-le comme : « prenez cette valeur et imprimez-la sous forme de texte ».
+// Sens unique uniquement : données → vue (PARENT => ENFANT).
+// Quand utiliser l'interpolation
+// Afficher les valeurs textuelles et les expressions simples et rapides (sans effets secondaires).
+// Utilisez la liaison propriété/attribut pour les attributs dynamiques.
+// Concernant le contenu HTML, soyez [innerHTML]prudent.
+// {{ expression }}
+// {{ expression }}: Évalue le composant et insère le résultat sous forme de texte (échappé HTML).
+
+
+@Component({
+  selector: 'app-root3',
+  standalone: true,
+  template: `
+    <h3>{{ title }}</h3>
+    <p>Hello {{ name }}!</p>
+    <p>2 + 3 = {{ 2 + 3 }}</p>
+    <p>Upper: {{ name.toUpperCase() }}</p>
+  `
+})
+export class App3 {
+  title = 'Templates & Interpolation';
+  name = 'Angular';
+}
+
+bootstrapApplication(App3);
+
+// Exemple expliqué
+// Interpolation {{ expression }} : Angular évalue l' expression par rapport au composant et insère le résultat sous forme de texte (échappé en HTML).
+// Valeurs des propriétés : {{ title }}et {{ name }}lire les champs des composants.
+// Expressions : {{ 2 + 3 }}effectue des calculs arithmétiques ; {{ name.toUpperCase() }}appelle une méthode sur la valeur de chaîne.
+// Texte vs HTML : L’interpolation échappe le HTML. Pour afficher du HTML, effectuez la liaison avec [innerHTML]précaution.
+
+// Veillez à la légèreté des expressions : évitez les calculs lourds dans{{ ... }} ; calculez les valeurs dans le composant.
+// Texte, pas de HTML : l’interpolation échappe le HTML par mesure de sécurité. Pour insérer du HTML, utilisez cette fonction [innerHTML]avec précaution.
+// Aucun effet secondaire : ne modifiez pas l’état à l’intérieur des expressions de modèle. Gardez-les pures.
+
+
+
+//----------------Variables de référence de modèle Angular------------------------------
+
+// Attribuez aux éléments une variable locale #var et lisez leurs valeurs ou appelez des méthodes.
+
+// Qu'est-ce qu'une variable de référence de modèle ?-------
+// Donne un nom local (par exemple, #box) à un élément ou à une instance de directive.
+// Permet de lire des valeurs ou d'appeler des méthodes directement dans le modèle.
+// Limité au modèle où il est déclaré.
+
+// Quand utiliser les variables de référence de modèle------
+// Interactions simples (lire une valeur d'entrée, sélectionner un élément).
+// Accédez à l'API des directives/composants dans la vue sans liaisons supplémentaires.
+// Pour une logique complexe, utilisez les méthodes et l'état des composants.
+
+//EXEMPLE :
+// <input #box (input)="val = box.value">
+// <button (click)="box.focus()">Focus</button>
+
+// Explication du code
+// #box: Déclare une référence de modèle local à l'instance de l'élément d'entrée.
+// Lire la valeur : box.valuerécupère le texte actuel de l'entrée.
+// Méthode d'appel : box.focus()appelle la fonction native focus()sur l'entrée.
+
+@Component({
+  selector: 'app-root4',
+  standalone: true,
+  imports: [CommonModule],
+  styles: [`
+    .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    input { padding: 6px 8px; }
+  `],
+  template: `
+    <h3>Template Reference Variables (#var)</h3>
+    <div class="toolbar">
+      <input #box type="text" placeholder="Type something" (input)="current = box.value" />
+      <button (click)="read(box.value)">Read value</button>
+      <button (click)="box.focus()">Focus input</button>
+      <span style="margin-left:8px;color:#666">length={{ box.value?.length || 0 }}</span>
+    </div>
+    <p>Current: {{ current || '(empty)' }}</p>
+  `
+})
+export class App4 {
+  current = '';
+  read(val: string) { this.current = val ?? ''; }
+}
+
+bootstrapApplication(App4);
+
+// Exemple expliqué
+// #box: Variable de référence de modèle liée à l'instance de l'élément d'entrée.
+// Lire une valeur : box.value lit le texte actuel de l'entrée.
+// Appeler une méthode : box.focus()appelle la méthode focus de l'entrée.
+// État de mise à jour : (input)="current = box.value"copie le texte saisi actuellement dans le currentchamp du composant.
+// Portée : La variable existe uniquement dans le modèle où elle est déclarée.
+
+
+//----------------Navigation sécurisée contre les valeurs nulles (?.)------------------------------
+
+// Lisez en toute sécurité les valeurs facultatives avec ?. et fournissez des valeurs par défaut avec ??.
+
+// Qu'est-ce que la navigation sécurisée en cas de valeur nulle (?.) ?----
+// ?.lit les valeurs potentiellement manquantes sans générer d'erreurs.
+// Si un segment quelconque est null ou undefined, le résultat est undefined.
+// Améliore la sécurité des chemins d'accès aux propriétés profondes dans les modèles.
+
+// Quand utiliser la navigation sécurisée contre les valeurs nulles----
+// Données asynchrones ou optionnelles pour lesquelles certaines propriétés peuvent être absentes.
+// Utilisez ?.(et enchaînez éventuellement dans le code) des vérifications verbeuses.
+// À combiner avec ?? pour fournir des valeurs par défaut.
+
+@Component({
+  selector: 'app-root5',
+  standalone: true,
+  template: `
+    <button (click)="toggle()">Toggle user</button>
+    <p>Email: {{ user?.profile?.email || '(none)' }}</p>
+  `
+})
+export class App5 {
+  user: { profile?: { email?: string } } | undefined = undefined;
+  toggle() {
+    this.user = this.user ? undefined : { profile: { email: 'a@example.com' } };
+  }
+}
+
+bootstrapApplication(App5);
+
+// Exemple expliqué
+// Chaînage optionnel (?.) : user?.profile?.emaillit l'email uniquement si l'utilisateur et le profil sont définis ; sinon, l'expression entière est undefined(pas d'erreur).
+// Valeur de repli : || '(none)'affiche un espace réservé lorsque l’expression est fausse ; à privilégier ??lorsque vous souhaitez traiter 0 les chaînes vides comme valides.
+// Bascule : Cliquer sur « Basculer l'utilisateur » permet d'alterner user entre un utilisateur undefined et un objet pour démontrer un accès sécurisé.
+// Fusion nulle (??) : Utilisez a ?? bplutôt que a || blorsque vous souhaitez conserver des valeurs fausses valides comme 0ou ''.
+
+//----------------Qu’est-ce que la micro-syntaxe des directives structurelles ?------------------------------
+
+// Utilisez *une notation abrégée pour les directives structurelles ; Angular la développe en <ng-template>.
+
+// Qu’est-ce que la micro-syntaxe des directives structurelles ?----
+// *est un raccourci qui se développe en un élément sous-jacent <ng-template>.
+// Fournit des variables de contexte (par exemple, index as i, else).
+// Angular réécrit *ngIf, *ngFor, etc., en utilisant cette syntaxe.
+
+// Important : Dans Angular 17+, préférez la nouvelle syntaxe de flux de contrôle ( @if, @for, @switch).
+// La micro-syntaxe pour *ngIf/ *ngForreste prise en charge pour le code existant. Voir Flux de contrôle .
+
+// Quand utiliser la micro-syntaxe----
+// Avec des directives structurelles pour ajouter/supprimer du DOM en fonction de l'état.
+// Pour parcourir les listes de manière concise avec *ngFor.
+// Utilisez des formes abrégées pour une meilleure lisibilité ; utilisez des formes explicites <ng-template>lorsque cela est nécessaire.
+
+// Exemple
+// Utilisez la micro-syntaxe * pour développer les directives structurelles et exposer les variables de contexte :
+
+// <div *ngIf="ok; else other">OK</div>
+// <ng-template #other>Not OK</ng-template>
+// <li *ngFor="let item of items; index as i">{{ i }} {{ item }}</li>
+
+// Explication du code
+// *ngIf="ok; else other": Affiche le bloc lorsque la valeur ok est vraie ; sinon, affiche le #othermodèle.
+// *ngFor="...; index as i": Parcourt itemset expose l'index à base zéro comme i.
+// *raccourci : Angular réécrit *...dans un sous-jacent <ng-template>.
+// Voir le rendu conditionnel pour *ngIfet les listes pour *ngFor, la micro-syntaxe ( index as i, else), et plus d'exemples.
+
+@Component({
+  selector: 'app-root6',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
+    <button (click)="ok = !ok">Toggle</button>
+    <div *ngIf="ok; else other">OK</div>
+    <ng-template #other>Not OK</ng-template>
+    <ul>
+      <li *ngFor="let item of items; index as i">{{ i }} - {{ item }}</li>
+    </ul>
+  `
+})
+export class App6 {
+  ok = true;
+  items = ['A','B','C'];
+}
+
+bootstrapApplication(App6);
+
+// Exemple expliqué
+// * raccourci : *ngIfet *ngFor sont des raccourcis qu'Angular réécrit en un sous-jacent <ng-template>.
+// *ngIf="ok; else other": Affiche le bloc lorsque okla valeur est vraie ; sinon, affiche le modèle référencé par #other.
+// *ngFor="let item of items; index as i": Parcourt le tableau items; itemest l'élément courant et iest l'indice à partir de zéro.
+
+
+//----------------Modèles Angular : ngTemplateOutlet------------------------------
+
+// Réutilisez et affichez un modèle référencé avec [ngTemplateOutlet].
+
+// Qu'est-ce que ngTemplateOutlet ?----
+// <ng-template>définit un morceau de modèle réutilisable (une « recette »).
+// Rendu avec [ngTemplateOutlet].
+// Transmettre les valeurs via [ngTemplateOutletContext]et lire avec let-des variables.
+
+// Quand utiliser ngTemplateOutlet----
+// Réutiliser les modèles d'interface utilisateur avec des données différentes ou des variations de rendu.
+// Utilisez des composants pour une logique complexe et réutilisable.
+// Utilisez des modèles pour une réutilisation légère, en lecture seule.
+
+// Conseil : Utilisez-le <ng-container>comme un conteneur logique qui n'ajoute pas d'éléments DOM supplémentaires.----
+// Voir aussi : Composants pour la projection de contenu avec <ng-content>.
+
+@Component({
+  selector: 'app-root7',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
+    <h3>Templates avec ngTemplateOutlet</h3>
+
+    <label>
+      Type:
+      <select (change)="type = $any($event.target).value">
+        <option value="info">info</option>
+        <option value="warning">warning</option>
+        <option value="success">success</option>
+      </select>
+    </label>
+
+    <label>
+      Message: <input (input)="msg = $any($event.target).value" [value]="msg" />
+    </label>
+
+    <ng-container
+      [ngTemplateOutlet]="type === 'info' ? infoTpl : (type === 'warning' ? warnTpl : successTpl)"
+      [ngTemplateOutletContext]="{ $implicit: msg }">
+      
+    </ng-container>
+
+    <ng-template #infoTpl let-text>
+      <p style="color:royalblue">Info: {{ text }}</p>
+    </ng-template>
+
+    <ng-template #warnTpl let-text>
+      <p style="color:darkorange">Warning: {{ text }}</p>
+    </ng-template>
+
+    <ng-template #successTpl let-text>
+      <p style="color:seagreen">Success: {{ text }}</p>
+    </ng-template>
+  `
+})
+export class App7 {
+  type: 'info' | 'warning' | 'success' = 'info';
+  msg = 'Hello';
+}
+
+bootstrapApplication(App7);
+
+// Exemple expliqué
+// <ng-template>: Définit un bloc de modèle réutilisable (non rendu tant qu'il n'est pas référencé).
+// [ngTemplateOutlet]: Choisit le modèle à afficher (ici via une expression ternaire basée sur type).
+// [ngTemplateOutletContext]Transmet des valeurs au modèle. La $implicitclé est lue par une let-variable correspondante.
+// let-text: Déclare une variable locale à l'intérieur du modèle qui lit la $implicitvaleur à partir du contexte.
+// <ng-container>: Un conteneur logique qui ne crée pas d'éléments DOM supplémentaires.
+
+
+//----------------Instructions de modèle Angular et $event------------------------------
+
+// Gérez les événements utilisateur dans le modèle et accédez à l'événement natif via $event.
+
+// Que sont les instructions Template et $event ?----
+// Exécuter en réponse aux événements liés à (click), (input), etc.
+// À utiliser $eventpour l'objet événement natif.
+// Utilisez- $any(...)le pour vous aider avec des types comme target.value.
+
+// Quand utiliser les modèles d'instructions----
+// Interactions simples avec l'interface utilisateur et mises à jour d'état à partir d'événements.
+// Limitez au maximum la logique du modèle ; déplacez la logique complexe vers la classe du composant.
+// Associez-les à des variables de référence de modèle pour des interactions simples.
+
+// <button (click)="count = count + 1">Add</button>
+// <input (input)="text = $any($event.target).value">
+
+// Explication du code----
+// (click): Associe un gestionnaire de clic qui met à jour l'état du composant.
+// $event: L'objet événement natif ; $any($event.target).valuelit le texte d'entrée.
+
+@Component({
+  selector: 'app-root8',
+  standalone: true,
+  template: `
+    <button (click)="count = count + 1">Increment</button>
+    <input placeholder="Type" (input)="text = $any($event.target).value" [value]="text" />
+    <p>Count: {{ count }}</p>
+    <p>Text: {{ text || '(empty)' }}</p>
+  `
+})
+export class App8 {
+  count = 0;
+  text = '';
+}
+
+bootstrapApplication(App8);
+
+// Exemple expliqué
+// (click)="count = count + 1": Exécute l'instruction dans le contexte du composant lorsque l'utilisateur clique sur le bouton, mettant à jour le countchamp.
+// $event: L'objet événement natif. $any($event.target).valuelit le texte d'entrée actuel (converti pour satisfaire TypeScript).
+// [value]="text"Liaison de propriété unidirectionnelle qui reflète l'état actuel du composant dans l'élément d'entrée.
+// Limitez la logique à une structure simple : effectuez les tâches simples dans le modèle ; déplacez la logique complexe dans les méthodes des composants.
+
+
+//----------------Alias ​​avec *ngIf------------------------------
+
+// Créez un alias local à partir d'une valeur vraie aspour éviter de répéter les expressions.
+
+// Qu'est-ce qu'un alias avec asdans *ngIf?----
+// Créez un alias local pour la valeur vraie de la condition.
+// Exemple : *ngIf="user as u"utilisez ensuite u à l'intérieur.
+// Rend les modèles plus clairs en évitant la répétition des expressions.
+
+// Quand utiliser un alias avec 'as'----
+// Lorsque la même expression est référencée plusieurs fois.
+// Lors de l'utilisation d'un elsemodèle qui a également besoin de la valeur.
+// Pour améliorer la lisibilité et réduire les doublons.
+// Les exemples se trouvent sous rendu conditionnel ( *ngIfavec aset else).
+
+@Component({
+  selector: 'app-root9',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
+    <button (click)="toggle()">Toggle user</button>
+    <p *ngIf="user as u; else empty">Hello {{ u.name }}!</p>
+    <ng-template #empty>No user</ng-template>
+  `
+})
+export class App9 {
+  user: { name: string } | null = { name: 'Ada' };
+  toggle() { this.user = this.user ? null : { name: 'Ada' }; }
+}
+
+bootstrapApplication(App9);
+
+// Exemple expliqué
+// *ngIf="user as u": Lorsque userla valeur est vraie, créez un alias local u qui contient la valeur de user.
+// Utilisation d'alias : À l'intérieur du bloc, utilisez u.name plutôt que de répéter user.name.
+// else empty: Lorsque la valeur user est fausse, afficher le modèle référencé par #empty.
+// toggle()Le bouton permet de basculer user entre null un objet et un autre pour illustrer les deux chemins possibles.
+
+
+//----------------Les pipes dans les modèles (|)------------------------------
+
+// Mettez en forme et transformez les valeurs en ligne à l'aide de l'opérateur  |.
+
+// Que sont les barres verticales (|) dans les modèles ?----
+// Transformer les valeurs à afficher à l'aide de l' |opérateur.
+// Accepter les arguments optionnels (par exemple, les formats, les paramètres régionaux).
+// Plusieurs tuyaux peuvent être raccordés en série.
+
+// Quand utiliser les tuyaux ----
+// Mettez en forme les dates, les nombres et le texte directement dans le modèle.
+// Utilisez des tuyaux purs pour optimiser les performances.
+// Déplacez la logique complexe ou ayant des effets secondaires vers le composant.
+
+// {{ amount | currency:'USD' }}
+
+
+// {{ amount | currency:'USD' }}: Formate en dollars américains à l'aide du CurrencyPipeamount intégré .
+
+@Component({
+  selector: 'app-root10',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
+    <h3>Built-in pipes</h3>
+    <p>Today: {{ today | date:'yyyy-MM-dd' }}</p>
+    <p>Name: {{ name | uppercase }}</p>
+    <p>Chained: {{ ratio | percent:'1.0-2' | uppercase }}</p>
+  `
+})
+export class App10 {
+  today = new Date();
+  name = 'Ada Lovelace';
+  ratio = 0.756;
+}
+
+bootstrapApplication(App10);
+
+// Exemple expliqué
+// date:'yyyy-MM-dd': Formate le texte today Date en utilisant la chaîne de format fournie (année-mois-jour). 
+// Les paramètres régionaux par défaut s'appliquent sauf indication contraire.
+// uppercase: Transforme la valeur de la chaîne nameen majuscules.
+// percent:'1.0-2': Formats ratioen pourcentage avec digitsInfo( minInteger.minFraction-maxFraction): 1 chiffre entier, 0–2 chiffres fractionnaires.
+// Enchaînement : les barres verticales s’exécutent de gauche à droite. ratio | percent:'1.0-2' | uppercase
+// La première instruction formate une chaîne de caractères représentant un pourcentage, puis la met en majuscules.
+
+
+
+//----------------Attribute Binding with attr.------------------------------
+
+// Lier aux attributs HTML [attr.name] lorsqu'aucune propriété DOM n'existe.
+
+// Qu'est-ce que la liaison d'attributs avec attr. ?----
+// Utiliser [attr.name]pour définir les attributs HTML.
+// Pour les attributs qui ne correspondent pas à des propriétés DOM (par exemple, ARIA, colspan).
+// À ne pas confondre avec la cession de biens.
+
+// Quand utiliser la liaison d'attributs----
+// Lorsqu'aucune propriété DOM correspondante n'existe.
+// Utilisez la liaison de propriétés pour les propriétés d'éléments normales.
+// Commun avec les attributs ARIA et les attributs de table comme colspan.
+
+// <button [attr.aria-label]="label">Click</button>
+
+// Explication du code
+// [attr.aria-label]: Définit l' aria-labelattribut HTML en utilisant la valeur du composant.
+// attr.: Privilégier attr.lorsqu'il n'existe aucune propriété DOM correspondante (par exemple, ARIA, colspan).
+// Propriété vs attribut : Pour les propriétés d’élément normales, utilisez la liaison de propriété (par exemple, [disabled]), et non attr..
+
+@Component({
+  selector: 'app-root11',
+  standalone: true,
+  template: `
+    <h3>Attribute binding (attr.)</h3>
+    <button [attr.aria-label]="label" (click)="toggle()">Toggle label</button>
+    <table border="1" style="margin-top:8px">
+      <tr><th>A</th><th>B</th><th>C</th></tr>
+      <tr><td [attr.colspan]="wide ? 2 : 1">Row 1</td><td>Cell</td><td>Cell</td></tr>
+    </table>
+  `
+})
+export class App11 {
+  wide = true;
+  get label() { return this.wide ? 'Table is wide' : 'Table is narrow'; }
+  toggle() { this.wide = !this.wide; }
+}
+
+bootstrapApplication(App11);
+
+// Exemple expliqué
+// [attr.aria-label]="label": Lie l' attribut aria-label HTML à la chaîne renvoyée par le labelgetter du composant.
+// [attr.colspan]="wide ? 2 : 1"Définit colspanl'attribut de la cellule du tableau en fonction de son état. 
+// À utiliser attr.car colspanil s'agit d'un attribut et non d'une simple propriété DOM.
+// get label(): Calcule une chaîne descriptive à partir de la widevaleur actuelle.
+// toggle(): Effectue des basculements widepour mettre à jour à la fois l'étiquette et l'étendue de la cellule.
+
+
+//----------------TrackBy avec *ngFor.------------------------------
+
+// Gardez vos listes rapides et stables en identifiant les éléments avec une clé unique via trackBy.
+
+// Que représente TrackBy avec *ngFor ?----
+// Définit comment Angular identifie les éléments de la liste.
+// Permet la réutilisation des nœuds DOM lorsque des éléments sont déplacés, insérés ou supprimés.
+// Renvoie généralement un identifiant unique pour chaque élément.
+
+// Quand utiliser TrackBy----
+// Listes fréquemment réorganisées, complétées ou supprimées.
+// Pour éviter les rendus inutiles et améliorer les performances.
+// Lorsque les articles possèdent des identifiants stables et uniques.
+// Détails et exemples : Listes ( *ngFor, trackBy).
+
+type Item = { id: number; name: string };
+
+@Component({
+  selector: 'app-root12',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
+    <button (click)="shuffle()">Shuffle</button>
+    <ul>
+      <li *ngFor="let it of items; trackBy: trackById">{{ it.id }} - {{ it.name }}</li>
+    </ul>
+  `
+})
+export class App12 {
+  items: Item[] = [
+    { id: 1, name: 'Alpha' },
+    { id: 2, name: 'Beta' },
+    { id: 3, name: 'Gamma' }
+  ];
+  shuffle() {
+    this.items = [...this.items].reverse();
+  }
+  trackById(_i: number, it: Item) { return it.id; }
+}
+
+bootstrapApplication(App12);
+
+// Exemple expliqué
+// *ngFor ... trackBy: trackById : Permet trackByIdde donner à chaque élément une identité stable afin qu'Angular puisse 
+// réutiliser les nœuds DOM lorsque l'ordre de la liste change.
+// trackById(index, item) : Renvoie la clé unique d'un élément. Ici, elle renvoie la valeur item.idindépendamment de index.
+// shuffle() : Inverse le tableau pour démontrer qu'avec trackBy, Angular déplace les nœuds DOM existants au lieu de les détruire et de les recréer.
+
+
+//----------------Composants Angular------------------------------
+
+// Les composants sont les éléments constitutifs des applications Angular. Chaque composant contrôle une vue (son modèle).
+
+// Éléments essentiels des composants----
+// Créez des blocs d'interface utilisateur réutilisables à l'aide de composants.
+// @Componentrelie le sélecteur, le modèle, les styles et la logique ; utilisez le sélecteur (par exemple, <hello-comp>) dans les modèles.
+// Communiquer avec les parents via @Input()et @Output().
+// Contenu parent du projet avec <ng-content>.
+
+// @Component({ selector: 'hello-comp' })
+// <hello-comp></hello-comp>
+
+// Remarque : Voir aussi : Liaison de données , Événements , Modèles . Pour les interfaces utilisateur à la demande, voir Composants dynamiques ( createComponent(), *ngComponentOutlet).
+
+// Anatomie d'un composant----
+// Sélecteur : la balise que vous placez dans les modèles (par exemple, <app-root>).
+// Modèle et styles : fichiers intégrés ou externes.
+// Autonome : définir standalone: trueet importer les dépendances dans imports.
+
+// import { Component } from '@angular/core';
+
+// @Component({
+//   selector: 'hello-comp',
+//   standalone: true,
+//   imports: [],
+//   styles: [`:host { display: block; }`],
+//   template: `<p>Hello!</p>`
+// })
+// export class HelloComponent {}
+
+
+//----------------Entrée des composants @Input------------------------------
+
+// Transmettre des données du parent à l'enfant avec @Input().
+// Liez à partir du modèle parent avec [prop](par exemple, [name]="parentValue").
+// Flux unidirectionnel : parent → child.
+// Fournissez des valeurs par défaut et des types clairs pour les modèles prévisibles.
+
+// @Input() name: string;
+// <hello-comp [name]="parentValue"></hello-comp>
+
+// Exemple----
+// Transmettre des données d'un parent à un enfant avec @Input()et lier avec [prop]:
+
+@Component({
+  selector: 'hello-comp',
+  standalone: true,
+  template: `<p>Hello {{ name }} from child!</p>`
+})
+export class HelloComponent {
+  @Input() name = '';
+}
+
+@Component({
+  selector: 'app-root13',
+  standalone: true,
+  imports: [HelloComponent],
+  template: `
+    <h3>Parent Component</h3>
+    <hello-comp [name]="user"></hello-comp>
+  `
+})
+export class App13 {
+  user = 'Angular';
+}
+
+bootstrapApplication(App13);
+
+// Exemple expliqué
+// @Input() name: Déclare une propriété d'entrée sur le composant enfant.
+// [name]="user": Lie la valeur du parent userà l' nameentrée de l'enfant.
+// Flux unidirectionnel : Flux de données parent → child. Pour mettre à jour l’état du parent, émettez une sortie depuis l’enfant.
+
+// Remarques :
+// Input names matter:Le modèle est lié au nom de la propriété (ou à un alias si vous en fournissez un).
+// Don't mutate inputs:Évitez de modifier les objets d'entrée dans les enfants ; émettez un événement et laissez le parent se mettre à jour.
+
+
+//----------------Sortie des composants @Output------------------------------
+// Sortie des composants
+// Notifier le parent des événements avec @Output().
+// Émettre via EventEmitter<T>; le parent écoute avec (event)="handler($event)".
+// Envoyez des charges utiles simples et bien typées.
+// @Output() saved = new EventEmitter<number>();
+// <child-comp (saved)="onSaved($event)"></child-comp>
+// Exemple
+// Émettre des événements provenant d'un enfant @Output()et écouter ceux du parent :
+
+@Component({
+  selector: 'counter-button',
+  standalone: true,
+  template: `
+    <button (click)="inc()">Clicked {{ count }} times</button>
+  `
+})
+export class CounterButton {
+  @Input() step = 1;
+  @Output()
+  /** @type {import('@angular/core').EventEmitter<number>} */
+  clicked = new EventEmitter();
+  count = 0;
+  inc() {
+    this.count += this.step;
+    this.clicked.emit(this.count);
+  }
+}
+
+@Component({
+  selector: 'app-root14',
+  standalone: true,
+  imports: [CounterButton],
+  template: `
+    <h3>Component Output</h3>
+    <counter-button [step]="2" (clicked)="onChildClicked($event)"></counter-button>
+    <p>Parent received: {{ lastCount }}</p>
+  `
+})
+export class App14 {
+  lastCount = 0;
+  /** 
+   * @param {number} n 
+   */
+  onChildClicked(n: number) {
+    this.lastCount = n;
+  }
+}
+
+bootstrapApplication(App14);
+
+// Exemple expliqué
+// @Output() clicked = new EventEmitter<number>(): Déclare une sortie qui émet un nombre vers le parent.
+// (clicked)="onChildClicked($event)"Le parent écoute l' clickedévénement et $eventconserve le numéro émis.
+// count/stepL'enfant est incrémenté countet stepémet le total mis à jour.
+// Remarque : Utilisez les sorties pour notifier les actions ; conservez la récupération des données et les autres effets secondaires dans les services.
+
+
+//----------------Projection de contenu------------------------------
+
+// Afficher le contenu fourni par le composant parent à l'intérieur d'un composant enfant.
+// Marquez les points d'insertion avec <ng-content>.
+
+// À utiliser select pour cibler des emplacements spécifiques (par exemple, titre ou corps).
+
+// <ng-content></ng-content>
+// <ng-content select="[card-title]"></ng-content>
+
+// Exemple
+// Projetez le contenu parent dans un composant enfant à l'aide <ng-content>d'emplacements :
+
+@Component({
+  selector: 'w3-card',
+  standalone: true,
+  styles: [`
+    .card { border: 1px solid #ccc; border-radius: 8px; padding: 12px; max-width: 360px; }
+    .card-header { font-weight: 600; margin-bottom: 6px; }
+    .card-body { color: #333; }
+  `],
+  template: `
+    <div class="card">
+      <div class="card-header"><ng-content select="[card-title]"></ng-content></div>
+      <div class="card-body"><ng-content></ng-content></div>
+    </div>
+  `
+})
+export class CardComponent {}
+
+@Component({
+  selector: 'app-root15',
+  standalone: true,
+  imports: [CardComponent],
+  template: `
+    <h3>Content Projection (ng-content)</h3>
+
+    <w3-card>
+      <span card-title>Welcome</span>
+      <p>Project any markup into a reusable shell component.</p>
+    </w3-card>
+
+    <br>
+
+    <w3-card>
+      <span card-title>Another Card</span>
+      <ul>
+        <li>Works with lists</li>
+        <li>Images, buttons, etc.</li>
+      </ul>
+    </w3-card>
+  `
+})
+export class App15 {}
+
+bootstrapApplication(App15);
+
+// Exemple expliqué
+// <ng-content>: Projette le contenu parent dans le modèle du composant enfant.
+// select="[card-title]": Définit un emplacement nommé ; seuls les éléments possédant cet card-titleattribut y sont projetés.
+// Emplacement par défaut : Non qualifié <ng-content>affiche tout le contenu projeté restant.
+// Remarque : Définissez et documentez les créneaux de projection afin <ng-content select>que les consommateurs sachent ce qu'ils doivent transmettre.
+
+
+
+//----------------Crochets de cycle de vie / Lifecycle Hooks------------------------------
+// Initialisation : À utiliser ngOnInit pour les configurations nécessitant la résolution de liaisons.
+// Nettoyage : À utiliser ngOnDestroy pour nettoyer les minuteurs/abonnements.
+// D'autres crochets incluent ngOnChanges, ngAfterViewInit, etc.
+
+@Component({ 
+  selector: 'app-rootApp15b', 
+  standalone: true, 
+  template: `<p>Lifecycle</p>` 
+})
+export class App15b implements OnInit, OnDestroy {
+  intervalId: any;
+  ngOnInit() {
+    this.intervalId = setInterval(() => {/* ... */}, 1000);
+  }
+  ngOnDestroy() {
+    clearInterval(this.intervalId);
+  }
+}
+
+bootstrapApplication(App15b);
+
+
+//----------------Angular Data Binding / la liaison de données------------------------------
+
+// Data binding connects your component's state to the template.
+
+// Data Binding Essentials----
+// Connect component state and template markup.
+// Use interpolation for text, property binding for DOM properties, and event binding for user actions.
+// Use two-way binding for form inputs that both display and update state.
+// Bind attributes with [attr.*], and classes/styles with [class.*]/[style.*].
+
+// Associer l'état du composant et le balisage du modèle.
+// Utilisez l'interpolation pour le texte, la liaison de propriétés pour les propriétés DOM et la liaison d'événements pour les actions de l'utilisateur.
+// Utilisez la liaison bidirectionnelle pour les champs de formulaire qui affichent et mettent à jour l'état.
+// Liez les attributs avec [attr.*], et les classes/styles avec [class.*]/ [style.*].
+
+
+// {{ value }}
+// [prop]="value"
+// (event)="handler($event)"
+// [(ngModel)]="value"
+// Notes:
+
+// Remarques :
+// Voir aussi : Modèles pour les bases de l’interpolation, Événements pour la gestion des entrées utilisateur et Rendu conditionnel pour afficher/masquer le contenu en fonction de l’état.
+// Pour une liaison bidirectionnelle avec ngModel, importez FormsModule.
+
+// Basic Data Binding----
+// Interpolation: {{ value }} prints text.
+// Property binding: [prop]="value" sets element/DOM properties.
+// Event binding: (event)="handler($event)" listens to user actions.
+
+// Interpolation: {{ value }}imprime du texte.
+// Property binding: [prop]="value"définit les propriétés de l'élément/DOM.
+// Event binding: (event)="handler($event)"écoute les actions de l'utilisateur.
+
+// {{ name }}
+// [value]="name"
+// (input)="name = $any($event.target).value"
+
+// Example
+// Bind values and handle events to keep the view in sync with component state:
+//Liez les valeurs et gérez les événements pour que la vue reste synchronisée avec l'état du composant :
+
+@Component({
+  selector: 'app-root16',
+  standalone: true,
+  template: `
+    <h3>Data Binding</h3>
+    <input [value]="name" (input)="name = $any($event.target).value" placeholder="Type your name">
+    <p>Hello {{ name }}!</p>
+    <button (click)="count = count + 1">Clicked {{ count }} times</button>
+    <button [disabled]="isDisabled">Can't click me</button>
+  `
+})
+export class App16 {
+  name = 'Angular';
+  count = 0;
+  isDisabled = true;
+}
+
+bootstrapApplication(App16);
+
+// Exemple expliqué
+// L'interpolation  {{ name }} affiche la namevaleur actuelle sous forme de texte.
+// [value]="name"La liaison de propriété définit la valeur de l'entrée à partir de l'état du composant.
+// (input)="name = $any($event.target).value": Mise à jour de la liaison d'événements nameà partir du texte actuel de l'entrée.
+// (click)="count = count + 1"Incrémente la countvaleur du champ lorsque l'on clique sur le bouton.
+// [disabled]="isDisabled"Désactive le bouton lorsque isDisabledla condition est vraie.
+// Remarques :
+
+// Keep expressions light:Évitez les tâches lourdes dans {{ ... }}; effectuez les calculs dans le composant.
+// No side effects:Ne modifiez pas l'état et n'appelez pas de fonctions modifiant l'état à l'intérieur des liaisons.
+// Accessibility:Si vous désactivez des éléments, expliquez pourquoi (par exemple, à l'aide d'un texte d'aide ou d'une directive ARIA) afin d'éviter toute confusion chez les utilisateurs.
+
+
+//----------------Two-way Binding------------------------------
+
+// Synchroniser le modèle et le composant : page ↔ composant.
+// À utiliser [(ngModel)]pour les contrôles de formulaire.
+// Conceptuellement égal à [value]+ (input).
+// Nécessite FormsModule.
+
+// <input [(ngModel)]="name">
+// Exemple
+// Utiliser [(ngModel)]pour lire et mettre à jour les valeurs du formulaire :
+
+@Component({
+  selector: 'app-root17',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  template: `
+    <h3>Two-way Binding (ngModel)</h3>
+
+    <label>
+      Name: <input [(ngModel)]="name" placeholder="Type your name" />
+    </label>
+
+    <label style="margin-left:12px">
+      Favorite:
+      <select [(ngModel)]="favorite">
+        <option value="Angular">Angular</option>
+        <option value="TypeScript">TypeScript</option>
+        <option value="JavaScript">JavaScript</option>
+      </select>
+    </label>
+
+    <p>Hello {{ name || 'friend' }}!</p>
+    <p>Favorite: {{ favorite }}</p>
+  `
+})
+export class App17 {
+  name = 'Angular';
+  favorite = 'Angular';
+}
+
+bootstrapApplication(App17);
+
+// Exemple expliqué
+// [(ngModel)]="name": La liaison bidirectionnelle relie l'entrée au namechamp (nécessite FormsModule).
+// [(ngModel)]="favorite": Maintient la synchronisation entre le champ selectet le champ.favorite
+// Concept : Équivalent à un câblage [value]supplémentaire (input)sous le capot.
+// Remarque : [(ngModel)] ne fonctionnera pas à moins que le  fichier FormsModule ne soit importé.
+
+
+//----------------Attribute Binding------------------------------
+
+// Liaison d'attributs
+// Certaines valeurs sont des attributs, et non des propriétés DOM (par exemple, colspan).
+// À utiliser [attr.*]lorsqu'aucune propriété n'existe.
+// Utilisez [class.*]-le [style.*]pour les classes et les styles.
+
+// [attr.colspan]="span"
+// [class.active]="isActive"
+// [style.color]="color"
+
+// Exemple
+// Lier les attributs, les classes et les styles à partir de l'état du composant :
+
+@Component({
+  selector: 'app-root18',
+  standalone: true,
+  imports: [CommonModule],
+  styles: [`
+    table { border-collapse: collapse; margin-top: 10px; }
+    th, td { border:1px solid #ccc; padding:8px 10px; }
+    .toolbar { display:flex; gap:10px; align-items:center; }
+  `],
+  template: `
+    <h3>Attribute Binding (attr.*)</h3>
+
+    <div class="toolbar">
+      <label>Colspan: <input type="range" min="1" max="3" [value]="span" (input)="span = +$any($event.target).value"> {{ span }}</label>
+      <label>Title: <input [value]="title" (input)="title = $any($event.target).value"></label>
+    </div>
+
+    <table [attr.title]="title">
+      <thead>
+        <tr><th>A</th><th>B</th><th>C</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td [attr.colspan]="span" style="background:#f9fbff">colspan={{ span }}</td>
+          <td *ngIf="span < 2">B</td>
+          <td *ngIf="span < 3">C</td>
+        </tr>
+      </tbody>
+    </table>
+  `
+})
+export class App18 {
+  span = 1;
+  title = 'Data table';
+}
+
+bootstrapApplication(App18);
+
+// Exemple expliqué
+// [attr.title]="title"title: Définit l' attribut de la table à partir du titlechamp.
+// [attr.colspan]="span": Lie l'attribut de la cellule colspanau nombre dans span.
+// Saisie de plage : s’ajuste spanpar lecture$event.target.value ; le modèle reflète la modification.
+// Cellules conditionnelles : *ngIfaffiche/masque des colonnes supplémentaires en fonction de la valeur actuelle span.
+// Remarque : Utilisez la liaison de propriétés lorsqu'elle est disponible ; 
+// utilisez-la [attr.*]uniquement lorsqu'aucune propriété n'existe (par exemple, colspan).
+
+
+
+//----------------Directives Angular------------------------------
+
+// Les directives ajoutent un comportement aux éléments et composants existants.
+
+// Directives essentielles----
+// Ajouter un comportement aux éléments avec @Directiveet un sélecteur.
+// Les directives structurelles ( *ngIf, *ngFor) ajoutent/suppriment du DOM.
+// Les directives d'attribut ( [ngClass], personnalisées [w3X]) modifient l'apparence/le comportement sans créer/supprimer de nœuds.
+// La syntaxe étoile ( *) est un sucre qui se développe en <ng-template>.
+// Exposez les entrées de directive avec @Input(); alias avec @Input('alias')pour lier via [alias].
+
+// *ngIf="condition"
+// *ngFor="let item of items"
+// @Directive({ selector: '[w3Highlight]' })
+// <div w3Highlight></div>
+
+// Remarques :
+// Voir aussi : Modèles , Liaison de données , Rendu conditionnel et Listes .
+
+// Directives de base----
+// *ngIfAffiche/masque le contenu en fonction d'une condition.
+// *ngForrépète un bloc pour chaque élément de la liste.
+// Activez ou désactivez un indicateur pour ajouter/supprimer la liste ; affichez les éléments avec *ngFor.
+
+// <p *ngIf="items.length > 0">We have {{ items.length }} items</p>
+// <li *ngFor="let item of items">{{ item }}</li>
+
+//Exemple :
+
+@Component({
+  selector: 'app-root19',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
+    <h3>Directives</h3>
+    <p *ngIf="items.length > 0">We have {{ items.length }} items</p>
+    <ul>
+      <li *ngFor="let item of items">{{ item }}</li>
+    </ul>
+    <button (click)="toggle()">Toggle Items</button>
+  `
+})
+export class App19 {
+  show = true;
+  get items() { return this.show ? ['Angular', 'Components', 'Directives'] : []; }
+  toggle() { this.show = !this.show; }
+}
+
+bootstrapApplication(App19);
+
+// Exemple expliqué
+// *ngIf : Ajoute/supprime le paragraphe du DOM lorsque la condition est vraie/fausse.
+// *ngFor : Répète le <li>bloc pour chaque élément dans items.
+// Bascule : Le bouton bascule show, ce qui modifie le itemsgetter calculé.
+// Remarques :
+
+// CommonModule requis : Importez-le CommonModulelors de l’utilisation de directives intégrées dans des composants autonomes.
+// La syntaxe avec étoile est un sucre : *ngIf / *ngForse développe en<ng-template> ; les nœuds DOM apparaissent/disparaissent réellement.
+// Évitez les opérations lourdes dans les modèles : n’appelez pas de fonctions coûteuses dans les modèles *ngFor. Effectuez plutôt les calculs dans le composant. Pour les longues listes, consultez la documentation sur les listes et utilisez les fonctions appropriées trackBy.
+// Une directive structurelle par élément hôte : ne placez pas deux *directives sur le même élément. Encadrez-en une <ng-container>si nécessaire.
+
+//----------------ngIf avec else------------------------------
+
+// Indiquez un modèle *ngIf de repli avec else.
+// Utilisez then/else la syntaxe permettant de rendre les deux branches explicites.
+// Angular ajoute/supprime entièrement des blocs DOM.
+
+// <ng-container *ngIf="loggedIn; else loggedOut"></ng-container>
+// <ng-template #loggedOut>...</ng-template>
+
+// <ng-container *ngIf="hasAccess; then accessTpl; else noAccessTpl"></ng-container>
+
+//Exemple 
+
+@Component({
+  selector: 'app-root20',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
+    <h3>ngIf with else</h3>
+
+    <button (click)="loggedIn = !loggedIn">
+      {{ loggedIn ? 'Log out' : 'Log in' }}
+    </button>
+
+    <ng-container *ngIf="loggedIn; else loggedOut">
+      <p>Welcome back, {{ user }}!</p>
+    </ng-container>
+
+    <ng-template #loggedOut>
+      <p>Please log in to continue.</p>
+    </ng-template>
+
+    <hr>
+
+    <h4>ngIf then/else syntax</h4>
+    <button (click)="hasAccess = !hasAccess">
+      Toggle Access ({{ hasAccess ? 'granted' : 'denied' }})
+    </button>
+
+    <ng-container *ngIf="hasAccess; then accessTpl; else noAccessTpl"></ng-container>
+
+    <ng-template #accessTpl>
+      <p style="color: seagreen">Access granted.</p>
+    </ng-template>
+    <ng-template #noAccessTpl>
+      <p style="color: crimson">Access denied.</p>
+    </ng-template>
+  `
+})
+export class App20 {
+  loggedIn = false;
+  user = 'Angular User';
+  hasAccess = true;
+}
+
+bootstrapApplication(App20);
+
+// Exemple expliqué
+// *ngIf ... else : Affiche le bloc principal lorsque la condition est vraie ; sinon, affiche le modèle référencé par #loggedOut.
+// then/else : Le  formulaire  then/else explicite les deux branches via des modèles nommés.
+// État : Les boutons permettent de basculer loggedIn et hasAccess de présenter les deux branches.
+// Remarques :
+
+// Références de modèle : Les #refréférences que vous transmettez à else/ thenfont référence à un modèle <ng-template>.
+//  N'oubliez pas que ce code n'existera pas dans le DOM tant qu'il n'aura pas été rendu.
+// Évitez le DOM superflu : utilisez- <ng-container>le pour structurer les groupes sans ajouter d’éléments supplémentaires.
+
+
+//----------------Attribute Directive (hover highlight /surlignage au survol )------------------------------
+
+// S'exécute sur un élément existant (aucun DOM créé/détruit).
+// Modifie l'apparence ou le comportement (par exemple, ajoute des styles, des classes, des attributs).
+// Exemples d'utilisation @HostBinding pour @HostListener définir l'arrière-plan au survol.
+// @Directive({ selector: '[w3Highlight]' })
+// <div [w3Highlight]="'lightyellow'">Hover me</div>
+
+//Exemple 
+
+@Directive({
+  selector: '[w3Highlight]',
+  standalone: true
+})
+export class HighlightDirective {
+  @Input('w3Highlight') highlightColor = 'lightyellow';
+  @HostBinding('style.transition') transition = 'background-color 150ms ease-in-out';
+  @HostBinding('style.backgroundColor') bg = '';
+
+  @HostListener('mouseenter') onEnter() { this.bg = this.highlightColor; }
+  @HostListener('mouseleave') onLeave() { this.bg = ''; }
+}
+
+@Component({
+  selector: 'app-root21',
+  standalone: true,
+  imports: [CommonModule, HighlightDirective],
+  styles: [`
+    .box { padding: 10px; border: 1px dashed #bbb; border-radius: 6px; }
+  `],
+  template: `
+    <h3>Attribute Directive (highlight)</h3>
+    <p>Passe la souris sur le premier bloc et observe </p>
+    <div class="box" [w3Highlight]="'lightyellow'">je m'illumine quand on passe sur moi</div>
+    <div class="box" style="margin-top:8px">Je ne change pas</div>
+  `
+})
+export class App21 {}
+
+bootstrapApplication(App21);
+
+// Exemple expliqué
+// [w3Highlight]="'lightyellow'" : Transmet une couleur à la directive via son alias d'entrée.
+// @HostBinding : Lie les style.backgroundColorpropriétés de l'élément et de la transition à partir des champs de la directive.
+// @HostListener : Réagit à mouseenter/ mouseleavepour définir/effacer la couleur d'arrière-plan.
+// Remarques :
+
+// Conflits de sélecteurs : utilisez des sélecteurs spécifiques pour les directives personnalisées (par exemple, [w3Highlight]) afin d’éviter les conflits avec d’autres bibliothèques.
+// Performances : Limitez la taille des écouteurs hôtes ; évitez les tâches synchrones lourdes dans @HostListenerles gestionnaires.
+
+
+
+//----------------Événements Angular / Angular Events------------------------------
+
+// Les événements permettent à votre modèle de réagir aux actions de l'utilisateur.
+
+// Event Binding Essentials----
+// Associez-le (event)pour exécuter une méthode de composant ; $eventil s'agit de l'événement natif.
+// Utilisez des événements DOM courants comme (click), (input), et des filtres clés comme (keyup.enter).
+// Gestionnaires d'anti-rebond pour limiter la charge lors d'entrées rapides.
+// Remontée en cascade : Les événements enfants remontent à la surface ; appelez-les $event.stopPropagation()en cas de besoin.
+
+// <button (click)="onClick()">Click</button>
+// <input (input)="onInput($event)" (keyup.enter)="submit()">
+// <div (click)="onParentClick()">
+//   <button (click)="onChildClick($event)">Child</button>
+// </div>
+
+// Événements de base----
+// Gâchette permettant (click)de mettre à jour l'état du composant.
+// Lire les valeurs d'entrée à partir de $event.target(caster ou utiliser $anysi nécessaire).
+// Suivez la dernière touche pressée via (keyup).
+
+// <button (click)="increment()">Click me</button>
+// <input (input)="onInput($event)" (keyup)="lastKey = $any($event).key">
+
+// Exemple
+// Gérer les événements courants et maintenir l'état du composant synchronisé avec les entrées de l'utilisateur :
+
+@Component({
+  selector: 'app-root22',
+  standalone: true,
+  template: `
+    <h3>Events</h3>
+    <p>Count: {{ count }}</p>
+    <button (click)="increment()">Click me</button>
+
+    <div style="margin-top:12px">
+      <input placeholder="Type..." (input)="onInput($event)" (keyup)="lastKey = $any($event).key">
+      <p>Value: {{ value }}</p>
+      <p>Last key: {{ lastKey }}</p>
+    </div>
+  `
+})
+export class App22 {
+  count = 0;
+  value = '';
+  lastKey = '';
+
+  increment() { this.count++; }
+  onInput(e: Event) { this.value = (e.target as HTMLInputElement).value; }
+}
+
+bootstrapApplication(App22);
+
+// Exemple expliqué
+// (click)="increment()": Appelle la méthode du composant pour augmenter le count.
+// (input)="onInput($event)": Lit le texte actuel de l'entrée $event.target.value et le stocke dans value.
+// (keyup)="lastKey = $any($event).key": Enregistre la dernière touche pressée dans lastKey.
+// Affichage : {{ count }}, {{ value }}, et {{ lastKey }}afficher les champs des composants.
+
+// Remarques :
+// Limitez la taille des gestionnaires : effectuez le minimum de travail dans les gestionnaires d’événements ; 
+// déléguez les tâches lourdes aux services.
+// Saisissez l'événement : Limitez $event ou utilisez cette option $any($event.target)lors de la lecture des entrées.
+// Propagation/par défaut : Utilisez $event.stopPropagation()/ $event.preventDefault()lorsque nécessaire.
+
+
+//----------------Event Filtering (keyup.enter) // Filtrage des événements (touche enfoncée.entrée)------------------------------
+
+// Utilisez des alias de touches pour exécuter des gestionnaires uniquement sur des touches spécifiques (par exemple, Entrée).
+// Maintenez la réactivité de l'interface utilisateur en mettant à jour l'état lors d'événements filtrés.
+
+// <input (keyup.enter)="add()" (keyup)="lastKey = $any($event).key">
+
+// Exemple
+//Filtrer les événements clavier avec des alias de touches commekeyup.enter :
+
+@Component({
+  selector: 'app-root23',
+  standalone: true,
+  imports: [CommonModule],
+  styles: [`
+    .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    ul { margin-top: 10px; }
+    li { line-height: 1.8; }
+    input[type="text"] { padding: 6px 8px; }
+  `],
+  template: `
+    <h3>Event Filtering (keyup.enter)</h3>
+
+    <div class="toolbar">
+      <input type="text" placeholder="Add item and press Enter"
+             [value]="draft"
+             (input)="draft = $any($event.target).value"
+             (keyup)="lastKey = $any($event).key"
+             (keyup.enter)="add()">
+      <button (click)="add()">Add</button>
+      <button (click)="clear()" [disabled]="items.length === 0">Clear</button>
+      <span style="margin-left:8px;color:#666">Last key: {{ lastKey }}</span>
+    </div>
+
+    <ul>
+      <li *ngFor="let it of items; let i = index">{{ i + 1 }}. {{ it }}</li>
+    </ul>
+  `
+})
+export class App23 {
+  draft = '';
+  lastKey = '';
+  items = ['Acheter du lait', 'Apprendre Angular'];
+
+  add() {
+    const v = (this.draft || '').trim();
+    if (!v) return;
+    this.items = [...this.items, v];
+    this.draft = '';
+  }
+  clear() { this.items = []; }
+}
+
+bootstrapApplication(App23);
+
+// Exemple expliqué
+// (keyup.enter)="add()": S'exécute uniquement lorsque la touche Entrée est enfoncée, ajoutant le brouillon actuel.
+// [value]="draft"/ : Assure la synchronisation entre (input)l'élément de saisie et le champ.draft
+// Liste : Les nouveaux éléments sont ajoutés de manière immuable et affichés avec*ngFor ; lastKeyindique la dernière touche pressée.
+// Boutons : « Ajouter » et « Effacer » appellent des méthodes du composant pour mettre à jour l’état de la liste.
+// Remarques :
+
+// Utilisez les alias de touches : utilisez-les (keyup.enter)au lieu de vérifier manuellement les codes de touches.
+// Mises à jour immuables : ajoutez/supprimez des éléments avec de nouvelles références de tableau (par exemple, spread) pour que la détection des changements reste prévisible.
+
+
+
+//----------------Debounced Input //Entrée décalée------------------------------
+
+// Retardez les mises à jour jusqu'à ce que la saisie s'interrompe afin d'éviter un travail excessif.
+// Utilisez setTimeout RxJS pour amortir les changements d'entrée.
+
+// // Pseudo
+// handle: any;
+// onInput(e) {
+//   clearTimeout(handle);
+//   handle = setTimeout(() => doWork(e), 400);
+// } 
+
+// Exemple
+// Réduction du rebond des entrées utilisateur pour diminuer la charge lors d'une saisie rapide :
+
+@Component({
+  selector: 'app-root24',
+  standalone: true,
+  template: `
+    <h3>Debounced Input</h3>
+    <input type="text" placeholder="Type here" (input)="onInput($event)">
+    <p>Immediate: {{ immediate }}</p>
+    <p>Debounced (400ms): {{ debounced }}</p>
+  `
+})
+export class App24 {
+  immediate = '';
+  debounced = '';
+  private handle: any;
+
+  onInput(e: Event) {
+    const v = (e.target as HTMLInputElement)?.value ?? '';
+    this.immediate = v;
+    clearTimeout(this.handle);
+    this.handle = setTimeout(() => this.debounced = v, 400);
+  }
+}
+
+bootstrapApplication(App24);
+
+// Exemple expliqué
+// Immédiate vs différée :  mises à jour immediate à chaque saisie ; debouncedmises à jour après 400 ms sans saisie.
+// onInput(e): Lit e.target.value, définit immediate, efface tout minuteur en attente et planifie un nouveau délai d'expiration à définir debounced.
+// Gestionnaire de minuterie : handlestocke l’identifiant du délai d’expiration afin qu’il puisse être effacé lors de la prochaine frappe au clavier.
+
+// Remarques :
+// Nettoyage des minuteurs : Effacez les minuteurs en attente sur chaque entrée pour éviter les mises à jour obsolètes.
+// Délai approprié : choisissez un délai d’anti-rebond adapté à l’expérience utilisateur (par exemple, 300-500 ms).
+// Pour les flux de données, envisagez RxJS dans les cas avancés.
+
+
+//----------------Angular Conditional Rendering / Rendu conditionnel Angular------------------------------
+
+// Le rendu conditionnel affiche ou masque des parties du modèle en fonction de l'état.
+
+// Principes fondamentaux du rendu conditionnel----
+// Utilisez @if/ @else if/ @elsepour la logique conditionnelle.
+// Utiliser @switchpour sélectionner une vue parmi plusieurs.
+// Signaux : Déterminez les conditions de pilotage à partir des signaux et lisez-les dans sig()les modèles.
+// Masquer vs supprimer : @if supprime du DOM ; utilisez [hidden]CSS pour masquer sans détruire.
+// Fonctionnalités héritées : *ngIfet [ngSwitch]restent prises en charge, mais ne sont pas affichées ici.
+
+// @if (condition) { <p>Shown</p> } @else { <p>Hidden</p> }
+
+// @switch (value) {
+//   @case ('x') { <p>X</p> }
+//   @default { <p>Other</p> }
+// }
+
+// <div [hidden]="!isVisible">Hidden but in DOM</div>
+
+// Remarque : voir Flux de contrôle pour @if/ @switch/ @for, Modèles pour le balisage/l’interpolation, 
+// Événements pour la gestion des entrées et Listes pour le rendu des collections.
+
+// Rendu conditionnel de base----
+// Afficher le contenu avec @if/ @else.
+// Gérez les booléens à partir de signaux ; veillez à la simplicité des expressions de modèle.
+// @if (show()) { <p>Now you see me!</p> } @else { <p>Now I'm hidden.</p> }
+
+@Component({
+  selector: 'app-root25',
+  standalone: true,
+  template: `
+    <h3>Conditional Rendering</h3>
+    <button (click)="show.set(!show())">Toggle</button>
+    @if (show()) { <p>Now you see me!</p> } @else { <p>Now I'm hidden.</p> }
+  `
+})
+export class App25 {
+  show = signal(true);
+}
+
+bootstrapApplication(App25);
+
+// Exemple expliqué
+// @if/ @else : Affiche le paragraphe approprié en fonction de la valeur booléenne du signal show.
+// show.set(!show()) : Bascule la valeur du signal lors du clic sur le bouton.
+// @if (show()) : Lit le showsignal ; affiche le premier bloc si vrai, sinon le @elsebloc.
+// Bascule : Ce bouton permet show.set(!show())d'inverser la valeur du signal.
+// Signaux dans les modèles : Lisez les signaux en les appelant (par exemple, show()).
+
+// Remarques :
+// Privilégiez les expressions légères : évitez d’appeler des méthodes dans les modèles ; mettez à jour les signaux dans les gestionnaires/services.
+// Héritage : *ngIf avec then/elsedes services de soutien.
+// Soyez explicite : utilisez des conditions claires (par exemple, isVisible) plutôt que des vérifications complexes de vérité/faux.
+
+
+//----------------Angular Conditional Rendering / @switch------------------------------
+
+// Activez une seule valeur avec @switchet affichez le cas correspondant.
+// Toujours fournir une valeur par défaut explicite pour les valeurs inattendues avec @default.
+
+// @switch (status) {
+//   @case ('loading') { <p>Loading...</p> }
+//   @case ('success') { <p>Success!</p> }
+//   @case ('error') { <p style="color:crimson">Error!</p> }
+//   @default { <p>Unknown status</p> }
+// }
+
+@Component({
+  selector: 'app-root26',
+  standalone: true,
+  template: `
+    <h3>Conditional Rendering with SWITCH</h3>
+    <label>
+      Status:
+      <select (change)="status.set($any($event.target).value)">
+        <option value="loading">loading</option>
+        <option value="success">success</option>
+        <option value="error">error</option>
+      </select>
+    </label>
+
+    @switch (status()) {
+      @case ('loading') { <p>Loading...</p> }
+      @case ('success') { <p>Success!</p> }
+      @case ('error') { <p style="color:crimson">Error!</p> }
+      @default { <p>Unknown status</p> }
+    }
+  `
+})
+export class App26 {
+  status = signal<'loading' | 'success' | 'error' | string>('loading');
+}
+
+bootstrapApplication(App26);
+
+// Exemple expliqué
+// @switch (status()) : Choisit un cas à afficher en fonction de la statusvaleur actuelle du signal.
+// @case / @default : Affiche la correspondance @case; utilise la valeur par défaut @defaultlorsqu'aucune correspondance n'est trouvée.
+// Gestionnaire de modifications : Les selectensembles statusvia status.set($any($event.target).value).
+
+// Remarques :
+// Les valeurs par défaut sont importantes : prévoyez toujours une @defaultgestion des valeurs inattendues.
+// Valeurs stables : privilégiez les types primitifs simples (par exemple, les chaînes de caractères) plutôt que les objets pour une correspondance prévisible.
+
+
+
+//----------------Plusieurs états avec @if------------------------------
+
+// Utilisez @if/ @else if/ @elsepour des flux multi-états lisibles.
+// Piloter les transitions d'état du composant (par exemple, les minuteurs, les drapeaux) via des signaux.
+
+// @if (!loading() && !error()) {
+//   <p>Content loaded successfully.</p>
+// } @else if (loading()) {
+//   <p>Loading...</p>
+// } @else {
+//   <p style="color:crimson">Something went wrong.</p>
+// }
+
+@Component({
+  selector: 'app-root27',
+  standalone: true,
+  styles: [`
+    .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  `],
+  template: `
+    <h3>Multi-state with IF</h3>
+
+    <div class="toolbar">
+      <button (click)="startLoading()">Start Loading</button>
+      <button (click)="showError()">Set Error</button>
+      <button (click)="reset()">Reset</button>
+      <span style="margin-left:8px;color:#666">loading={{ loading() }} error={{ error() }}</span>
+    </div>
+
+    @if (!loading() && !error()) {
+      <p>Content loaded successfully.</p>
+    } @else if (loading()) {
+      <p>Loading...</p>
+    } @else {
+      <p style="color:crimson">Something went wrong.</p>
+    }
+  `
+})
+export class App27 {
+  loading = signal(false);
+  error = signal(false);
+  private _timer: any;
+
+  startLoading() {
+    this.loading.set(true);
+    this.error.set(false);
+    clearTimeout(this._timer);
+    this._timer = setTimeout(() => {
+      this.loading.set(false);
+    }, 800);
+  }
+  showError() {
+    this.error.set(true);
+    this.loading.set(false);
+  }
+  reset() {
+    this.loading.set(false);
+    this.error.set(false);
+  }
+}
+
+bootstrapApplication(App27);
+
+// Exemple expliqué
+// @if à branches multiples : Affiche des sections de succès, de chargement ou d'erreur en fonction des signaux loading()et .error()
+// startLoading() : Définit la valeur loadingà true, efface l'erreur, puis désactive le chargement après 800 ms (simulant un travail asynchrone).
+// showError() / reset() : showError()définit erroret efface loading; reset()efface les deux.
+
+// Remarques :
+// Flux lisibles : privilégiez @else ifles chaînes pour les interfaces utilisateur à états multiples ; n’utilisez les modèles nommés que lorsque vous devez référencer des blocs de manière dynamique.
+// Évitez le scintillement : pilotez l’état depuis le composant ; effacez les minuteurs et les tâches asynchrones pour éviter le scintillement de l’interface utilisateur lors des transitions.
+
+
+//----------------Listes Angular------------------------------
+
+// Les listes affichent des collections d'éléments dans le modèle.
+
+// Éléments essentiels du rendu de listes
+// Boucle : À utiliser @foravec trackpour une identité stable et @empty pour les états vides.
+// Signaux : Stockez l'état de la liste dans un signal (par exemple, items = signal([...])) et mettez-le à jour de manière immuable avec set()/ update().
+// Identité : Suivi par une clé stable (par exemple, it.id) pour éviter un travail DOM inutile.
+// Vues dérivées : Filtrez/triez les copies de vos données pour l’interface utilisateur ; conservez la liste source intacte (à utiliser computed()pour l’état dérivé).
+
+// Remarque : Consultez la section Flux de contrôle @for , Rendu conditionnel et Modèles pour l’interpolation et les notions de base.
+
+// Listes de base
+// Utilisez cette fonction @for pour boucler ; exposez l'index avec let i = $index.
+// Mise à jour immuable avec des signaux (par exemple, items.update(arr => [...arr, newItem])).
+
+// <ul>
+//   @for (item of items(); let i = $index; track item) {
+//     <li>{{ i + 1 }}. {{ item }}</li>
+//   } @empty {
+//     <li>No items</li>
+//   }
+// </ul>
+
+// Exemple
+// Afficher une liste simple @for et exposer l'index :
+
+@Component({
+  selector: 'app-root28',
+  standalone: true,
+  template: `
+    <h3>Lists</h3>
+    <ul>
+      @for (item of items(); let i = $index; track item) {
+        <li>{{ i + 1 }}. {{ item }}</li>
+      } @empty {
+        <li>No items</li>
+      }
+    </ul>
+    <button (click)="add()">Add Item</button>
+    <button (click)="clear()">Clear</button>
+    <button (click)="reset()">Reset</button>
+  `
+})
+export class App28 {
+  items = signal(['Angular', 'React', 'Vue']);
+  add() { this.items.update(arr => [...arr, 'Svelte']); }
+  clear() { this.items.set([]); }
+  reset() { this.items.set(['Angular', 'React', 'Vue']); }
+}
+
+bootstrapApplication(App28);
+
+// Exemple expliqué
+// @for (item of items(); let i = $index; track item): Parcourt le signal items ; 
+// expose l'index à base zéro comme i; utilise la primitive item elle-même comme identité.
+// Boutons : add()ajoute de manière immuable, clear() définit une liste vide, reset() rétablit les valeurs par défaut.
+// @empty: Affiche l'élément de liste de repli lorsqu'il n'y a aucun élément.
+
+//Remarques :
+// Aucune importation nécessaire : @for cette fonctionnalité est intégrée à la syntaxe des modèles d’Angular ; aucune importation de module n’est requise.
+// Ne modifiez pas sur place : avec les signaux, préférez set()/ update()pour assigner un nouveau tableau et déclencher des mises à jour. -->
+
+
+
+//----------------Listes avec suivi (@for)------------------------------
+
+// Lors des modifications de la liste, Angular réconcilie les lignes DOM avec les éléments de données.
+// track fournit une identité stable (par exemple, un id) pour minimiser les modifications du DOM et préserver le focus/les entrées.
+// Équivalence avec les versions précédentes : *ngFor Utilisez trackBy pour obtenir le même effet.
+
+// @for (it of items(); track it.id) { <li>{{ it.name }}</li> } @empty { <li>No items</li> }
+
+//Exemple
+
+type Itam = { id: number; name: string };
+
+@Component({
+  selector: 'app-root29',
+  standalone: true,
+  template: `
+    <h3>Lists with track</h3>
+    <ul>
+      @for (it of items(); let i = $index; track it.id) {
+        <li>{{ i + 1 }}. {{ it.name }} (id: {{ it.id }})</li>
+      }
+    </ul>
+    <button (click)="renameFirst()">Rename first</button>
+    <button (click)="shuffle()">Shuffle</button>
+    <button (click)="add()">Add item</button>
+  `
+})
+export class App29 {
+  items = signal([
+    { id: 1, name: 'Angular' },
+    { id: 2, name: 'React' },
+    { id: 3, name: 'Vue' }
+  ]);
+  nextId = 4;
+
+  renameFirst() {
+    this.items.update(arr => arr.map((it, i) => i === 0 ? { ...it, name: it.name + ' *' } : it));
+  }
+
+  shuffle() {
+    this.items.update(arr => {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    });
+  }
+
+  add() {
+    this.items.update(arr => [...arr, { id: this.nextId++, name: 'New ' + Date.now() }]);
+  }
+}
+
+bootstrapApplication(App29);
+
+// Exemple expliqué
+// track it.id: Fournit une identité stable permettant à Angular de réutiliser les lignes DOM lorsque les éléments sont réorganisés ou mis à jour, préservant ainsi le focus et l'état local.
+// renameFirst(): Met à jour de manière immuable le nom du premier élément (nouvelle référence d'objet) pour déclencher la détection des changements.
+// shuffle(): Randomise l'ordre pour démontrer la réutilisation du DOM avec track.
+// add(): Ajoute un nouvel élément avec un identifiant unique id.
+
+// Remarques :
+// Évitez l'index d'identité : n'utilisez pas l'index du tableau comme identité si l'ordre peut changer ; utilisez un index stable id.
+// Assurez-vous de l'unicité : les valeurs dupliquées identraînent une désynchronisation du DOM/de l'interface utilisateur. Utilisez des clés uniques.
+// Équivalence avec *ngFor : avec *ngFor, utilisez trackBypour obtenir le même comportement.
+
+
+
+//----------------Listes avec vues dérivées (filtrage/tris)------------------------------
+
+// Pour les listes filtrées/trieuses, conservez la liste source intacte.
+// Utilisez computed() pour dériver des vues filtrées/trieuses à partir de la source.
+// Mettez à jour la source de manière immuable pour déclencher des mises à jour.
+// Calculer une dérivée viewbasée computed()sur des signaux.
+// Filtrez et triez les copies de vos données ; conservez la liste source intacte pour faciliter les réinitialisations.
+
+// import { signal, computed } from '@angular/core';
+
+// items = signal([{ name: 'Angular', price: 0 }, { name: 'React', price: 0 }]);
+// query = signal('');
+// sortKey = signal<'name' | 'price'>('name');
+// sortDir = signal<1 | -1>(1);
+
+// view = computed(() => {
+//   const q = query().toLowerCase();
+//   const dir = sortDir();
+//   const key = sortKey();
+//   return items()
+//     .filter(it => it.name.toLowerCase().includes(q))
+//     .sort((a, b) => {
+//       const av: any = (a as any)[key];
+//       const bv: any = (b as any)[key];
+//       return av < bv ? -1 * dir : av > bv ? 1 * dir : 0;
+//     });
+// });
+
+// @for (p of view(); track p.name) {
+//   <tr>
+//     <td>{{ p.name }}</td>
+//     <td>{{ p.price | currency:'USD' }}</td>
+//   </tr>
+// }
+
+// Exemple
+// Filtrer et trier les listes à l'aide decomputed() :
+
+type Product = { name: string; price: number };
+
+@Component({
+  selector: 'app-root30',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
+    <h3>Filter & Sort</h3>
+    <div style="display:flex;gap:8px;margin-bottom:8px;">
+      <label>Search: <input #q (input)="query.set(q.value)" placeholder="Type to filter..." /></label>
+      <button (click)="setSort('name')">Sort by Name</button>
+      <button (click)="setSort('price')">Sort by Price</button>
+      <button (click)="toggleDir()">{{ sortDir() === 1 ? 'Asc' : 'Desc' }}</button>
+    </div>
+
+    <table style="width:100%;border-collapse:collapse;">
+      <thead>
+        <tr><th style="border:1px solid #ddd;padding:8px;background:#f7f7f7;">Name</th><th style="border:1px solid #ddd;padding:8px;background:#f7f7f7;width:140px;">Price</th></tr>
+      </thead>
+      <tbody>
+        @for (p of view(); track p.name) {
+          <tr>
+            <td style="border:1px solid #ddd;padding:8px;">{{ p.name }}</td>
+            <td style="border:1px solid #ddd;padding:8px;">{{ p.price | currency:'USD' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  `
+})
+export class App30 {
+  items = signal<Product[]>([
+    { name: 'Angular', price: 0 },
+    { name: 'React', price: 0 },
+    { name: 'Vue', price: 0 },
+    { name: 'Svelte', price: 0 },
+    { name: 'Solid', price: 0 },
+    { name: 'Lit', price: 0 }
+  ]);
+  query = signal('');
+  sortKey = signal<'name' | 'price'>('name');
+  sortDir = signal<1 | -1>(1); // 1 asc, -1 desc
+
+  view = computed(() => {
+    const q = this.query().toLowerCase();
+    const dir = this.sortDir();
+    const key = this.sortKey();
+    return this.items()
+      .filter(it => it.name.toLowerCase().includes(q))
+      .sort((a, b) => {
+        const av: any = (a as any)[key];
+        const bv: any = (b as any)[key];
+        return av < bv ? -1 * dir : av > bv ? 1 * dir : 0;
+      });
+  });
+
+  setSort(key: 'name' | 'price') {
+    if (this.sortKey() === key) {
+      this.toggleDir();
+    } else {
+      this.sortKey.set(key);
+    }
+  }
+
+  toggleDir() {
+    this.sortDir.set(this.sortDir() === 1 ? -1 : 1);
+  }
+}
+
+bootstrapApplication(App30);
+
+// Exemple expliqué
+// computed()vue : Dérive un tableau filtré/trié à partir de signaux sans modifier la liste source.
+// query/sortKey/sortDirContrôlez la vue dérivée en mettant à jour ces signaux depuis l'interface utilisateur.
+// @for (p of view(); track p.name): Affiche les lignes dérivées ; utilise une clé stable ( p.name) pour l'identité.
+
+// Remarque : Évitez les opérations lourdes dans les modèles ; précalculez computed()et bouclez @forpour optimiser la vitesse des modèles.
+
+
+//----------------Angular Forms/ Formulaire Angular-----------------------------
+
+// Les formulaires permettent aux utilisateurs de saisir et de modifier des données dans votre application.
+
+// Formulaires essentiels----
+// Deux approches : pilotée par modèle (HTML d'abord avec [(ngModel)]) et réactive (code d'abord avec FormGroup/ FormControl).
+// Quand l'utiliser : Modèles prédéfinis pour les formulaires simples ; Modèle réactif pour la validation complexe, les champs dynamiques et la testabilité.
+// Concepts clés : Un FormControlcontrôle suit la valeur/l'état d'une seule entrée ; un FormGroupgroupe de contrôles par nom.
+// Importations : FormsModule(pilotées par modèle) et ReactiveFormsModule(réactives).
+
+// Remarques :
+// Voir aussi : Liaison de données pour [(ngModel)]la liaison de propriétés, Événements pour la gestion des entrées et Modèles pour l’interpolation.
+// Importer FormsModule(piloté par modèle) et ReactiveFormsModule(réactif).
+
+// Formulaires pilotés par modèle----
+// Démarrage rapide et interface similaire à du HTML classique.
+// Liez-vous avec des attributs [(ngModel)]uniques name.
+// Accéder à l'état global via exporté ngForm(par exemple, valid, touched).
+// Importer FormsModuledans des composants autonomes.
+
+
+// <form #f="ngForm" (ngSubmit)="onSubmit()">
+//   <input name="name" [(ngModel)]="name" required minlength="3" #c="ngModel">
+//   <div *ngIf="c.invalid && (c.dirty || c.touched)">Invalid</div>
+//   <button [disabled]="f.invalid">Submit</button>
+// </form>
+
+// Exemple
+
+@Component({
+  selector: 'app-root31',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  template: `
+    <h3>Forms</h3>
+    <form #f="ngForm" (ngSubmit)="onSubmit()">
+      <label>
+        Name:
+        <input name="name" [(ngModel)]="name" placeholder="Enter your name">
+      </label>
+      <button type="submit">Submit</button>
+    </form>
+    <p>Value: {{ name }}</p>
+    <p *ngIf="submitted">Submitted!</p>
+  `
+})
+export class App31 {
+  name = '';
+  submitted = false;
+  onSubmit() { this.submitted = true; }
+}
+
+bootstrapApplication(App31);
+
+// Exemple expliqué
+// [(ngModel)]="name" : Lie de manière bidirectionnelle l'entrée au namechamp.
+// #f="ngForm" : Exporte l'état du formulaire (par exemple, f.valid, f.invalid).
+// (ngSubmit)="onSubmit()" : Gère la soumission à l'aide de la méthode du composant.
+// Affichage : {{ name }}indique la valeur actuelle ; un drapeau indique l’état soumis.
+
+// Remarques :
+// Nom unique requis : chaque contrôle a besoin d’un nom unique name pour s’enregistrer auprès de ngForm.
+// Importations de modules : Les formulaires pilotés par modèle nécessitent FormsModule(pour les composants autonomes, ajoutez-le à imports).
+
+
+//----------------Angular Forms/ Éléments de formulaire HTML dans Angular-----------------------------
+
+// Texte/Courriel/Numéro : Associer avec [(ngModel)]ou formControlName.
+// Zone de texte : Fonctionne comme un champ de saisie de texte.
+// Case à cocher : Valeur booléenne via [(ngModel)]ou formControlName.
+// Groupe radio : Partager le même name; groupe de liaison avec [(ngModel)]ou formControlName. Utiliser [value].
+// Sélectionner : Lier la valeur sélectionnée ; à utiliser [ngValue]lorsque les options sont des objets.
+// Entrée de fichiers : Lire les fichiers avec (change)le gestionnaire ; ne pas lier les objets fichiers de manière bidirectionnelle.
+
+// <input name="email" type="email" [(ngModel)]="model.email">
+// <textarea name="bio" [(ngModel)]="model.bio"></textarea>
+// <label><input type="checkbox" name="agree" [(ngModel)]="model.agree"> Agree</label>
+// <label><input type="radio" name="color" [value]="'red'" [(ngModel)]="model.color"> Red</label>
+// <label><input type="radio" name="color" [value]="'blue'" [(ngModel)]="model.color"> Blue</label>
+// <select name="pet" [(ngModel)]="model.pet">
+//   <option [ngValue]="{ id: 1, name: 'Cat' }">Cat</option>
+//   <option [ngValue]="{ id: 2, name: 'Dog' }">Dog</option>
+// </select>
+// <input type="file" (change)="onFiles($event)">
+
+// Conseil : Pour les options d’objet dans <select>, utilisez [ngValue]plutôt que value.
+
+// Radio avec des valeurs non-chaînes----
+// Utilisez cette fonction [ngValue]pour associer des valeurs non textuelles (nombres ou objets) à des boutons radio.
+
+// <label><input type="radio" name="size" [ngValue]="1" [(ngModel)]="model.size"> Small</label>
+// <label><input type="radio" name="size" [ngValue]="2" [(ngModel)]="model.size"> Medium</label>
+
+// Sélectionner plusieurs----
+// Ajouter multipleet lier à un tableau ; à utiliser [ngValue]pour les valeurs autres que des chaînes de caractères.
+
+// <select name="tags" [(ngModel)]="model.tags" multiple>
+//   <option [ngValue]="'news'">News</option>
+//   <option [ngValue]="'tech'">Tech</option>
+//   <option [ngValue]="'sports'">Sports</option>
+// </select>
+
+// Entrées numériques : coercition ----
+// Les modèles lient les valeurs sous forme de chaînes de caractères ; convertissez-les dans le code si vous avez besoin de nombres.
+
+// <input type="number" name="age" [ngModel]="age" (ngModelChange)="age = $any($event)">
+
+// Entrée de fichier (multiple)----
+// Lire les fichiers avec un (change)gestionnaire ; ne pas effectuer de liaison bidirectionnelle des fichiers.
+
+// <input type="file" multiple (change)="onFiles($event)">
+
+// compareWith pour sélectionner des objets----
+// À utiliser [compareWith]lorsque les options sont des objets susceptibles d'être recréés lors de différents rendus.
+
+// <select name="pet" [(ngModel)]="model.pet" [compareWith]="byId">
+//   <option [ngValue]="{ id: 1, name: 'Cat' }">Cat</option>
+//   <option [ngValue]="{ id: 2, name: 'Dog' }">Dog</option>
+// </select>
+
+// Composant----
+// byId = (a: any, b: any) => a?.id === b?.id;
+
+// Validation----
+// Ajoutez des règles comme required, minlength, et email.
+// Afficher les erreurs en cas d'invalidité et si le contrôle est dirtyou touched, ou après la soumission.
+// Désactiver l'envoi lorsque le formulaire est invalide.
+
+// <input name="email" [(ngModel)]="email" email required #e="ngModel">
+// <div *ngIf="e.invalid && (e.dirty || e.touched)">
+//   <small *ngIf="e.errors && e.errors['required']">Required</small>
+//   <small *ngIf="e.errors && e.errors['email']">Invalid email</small>
+// </div>
+
+// Exemple
+
+@Component({
+  selector: 'app-root32',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  template: `
+    <h3>Forms Validation</h3>
+    <form #f="ngForm" (ngSubmit)="onSubmit()" novalidate>
+      <label>
+        Name:
+        <input name="name" [(ngModel)]="model.name" required minlength="3" #name="ngModel">
+      </label>
+      <div *ngIf="name.invalid && (name.dirty || name.touched || submitted)" style="color:crimson">
+        <small *ngIf="name.errors && name.errors['required']">Name is required.</small>
+        <small *ngIf="name.errors && name.errors['minlength']">Name must be at least 3 characters.</small>
+      </div>
+
+      <label>
+        Email:
+        <input name="email" [(ngModel)]="model.email" email required #email="ngModel">
+      </label>
+      <div *ngIf="email.invalid && (email.dirty || email.touched || submitted)" style="color:crimson">
+        <small *ngIf="email.errors && email.errors['required']">Email is required.</small>
+        <small *ngIf="email.errors && email.errors['email']">Email must be valid.</small>
+      </div>
+
+      <button type="submit" [disabled]="f.invalid">Submit</button>
+    </form>
+
+    <p *ngIf="submitted">Submitted: {{ model | json }}</p>
+  `
+})
+export class App32 {
+  model = { name: '', email: '' };
+  submitted = false;
+  onSubmit() { this.submitted = true; }
+}
+
+bootstrapApplication(App32);
+
+// Exemple expliqué
+// #name="ngModel" : Exporte l'état de contrôle pour l' name entrée.
+// Erreurs : name.errors['required']et name.errors['minlength']messages spécifiques au lecteur.
+// Quand afficher : Les messages apparaissent lorsque le contrôle est invalide et dirty || touched || submitted.
+// Désactiver l'envoi : Ce bouton permet f.invalidd'empêcher les soumissions invalides.
+
+// Remarques :
+// Quand afficher les erreurs : masquer les messages d’erreur dirty || touched || submittedpour éviter qu’ils ne s’affichent trop tôt.
+// Désactiver la soumission correctement : Lier à f.invalid(modèle) ou form.invalid(réactif).
+
+
+//----------------Angular Forms/Reactive Forms / Formulaires réactifs-----------------------------
+
+// Construisez un arbre de FormGroup/ FormControldans le code.
+// Liez le modèle avec [formGroup]et formControlName.
+// Idéal pour les validations complexes, les champs conditionnels et les formulaires dynamiques.
+// Créez des contrôles avec FormBuilder et Validators.
+// Importer ReactiveFormsModule dans des composants autonomes:
+// import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+
+// form = this.fb.group({
+//   name: ['', [Validators.required, Validators.minLength(3)]],
+//   email: ['', [Validators.required, Validators.email]],
+// });
+// <form [formGroup]="form">
+//   <input formControlName="name">
+//   <input formControlName="email">
+// </form>
+
+// Exemple
+
+@Component({
+  selector: 'app-root33',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule],
+  styles: [`
+    form { display: grid; gap: 10px; max-width: 360px; }
+    label { display: grid; gap: 6px; }
+    small { color: crimson; }
+  `],
+  template: `
+    <h3>Reactive Forms</h3>
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <label>
+        Name
+        <input formControlName="name" placeholder="Your name" />
+        <small *ngIf="form.controls.name.invalid && (form.controls.name.dirty || form.controls.name.touched || submitted)">
+          <span *ngIf="form.controls.name.errors?.['required']">Name is required.</span>
+          <span *ngIf="form.controls.name.errors?.['minlength']">Min 3 characters.</span>
+        </small>
+      </label>
+
+      <label>
+        Email
+        <input formControlName="email" placeholder="you@example.com" />
+        <small *ngIf="form.controls.email.invalid && (form.controls.email.dirty || form.controls.email.touched || submitted)">
+          <span *ngIf="form.controls.email.errors?.['required']">Email is required.</span>
+          <span *ngIf="form.controls.email.errors?.['email']">Email must be valid.</span>
+        </small>
+      </label>
+
+      <label style="align-items:center; grid-auto-flow: column; justify-content: start;">
+        <input type="checkbox" formControlName="newsletter" />
+        Subscribe to newsletter
+      </label>
+
+      <button type="submit" [disabled]="form.invalid">Submit</button>
+    </form>
+
+    <p>Transforme les données au format Json :</p>
+    <p>Status: {{ form.status }}</p>
+    <p>Value: {{ form.value | json }}</p>
+    <p *ngIf="submitted" style="color: seagreen;">Submitted!</p>
+  `
+})
+export class App33 {
+  fb = new FormBuilder();
+  submitted = false;
+  form = this.fb.group({
+    name: ['', [Validators.required, Validators.minLength(3)]],
+    email: ['', [Validators.required, Validators.email]],
+    newsletter: [false],
+  });
+
+  onSubmit() {
+    this.submitted = true;
+  }
+}
+
+bootstrapApplication(App33);
+
+// Exemple expliqué
+// [formGroup]="form" : Lie l'élément de formulaire à l' FormGroupinstance.
+// formControlName : Relie les entrées aux contrôles nommés ( name, email, newsletter).
+// Validateurs : Créés avec FormBuilderet Validators; les messages d'erreur lisent les erreurs de contrôle.
+// Soumettre : Désactive le bouton lorsque form.invalid; définit un indicateur de soumission lors de la soumission.
+
+// Remarques :
+// Ne mélangez pas les paradigmes : évitez-les [(ngModel)]sur les contrôles qui utilisent également formControlName.
+// Mise à jour via API : utilisez setValueles patchValueméthodes de validation plutôt que de modifier directement les objets de contrôle.
+// Importations de modules : Les formulaires réactifs nécessitent ReactiveFormsModule.
+
+
+//----------------Angular Router/ Routeur Angular-----------------------------
+
+// Le routeur associe les URL aux vues et permet aux utilisateurs de naviguer dans votre application.
+
+// Éléments essentiels du routeur----
+// Interface utilisateur pilotée par URL : Le routeur change d’affichage en fonction de l’URL.
+// RouterOutlet: Espace réservé où le composant de la route active s'affiche.
+// routerLinkNaviguez sans rechargement complet de la page.
+// RouterLinkActive: Ajoute des classes aux liens actifs (à utiliser { exact: true }pour la racine).
+// Performances et contrôle : Chargement différé des zones de fonctionnalités ; utilisation de gardes pour autoriser/bloquer la navigation.
+
+// import { provideRouter, withHashLocation, RouterOutlet, RouterLink } from '@angular/router';
+
+// const routes = [
+//   { path: '', component: Home },
+//   { path: 'about', component: About }
+// ];
+
+// bootstrapApplication(App, {
+//   providers: [provideRouter(routes, withHashLocation())]
+// });
+
+// // Template
+// // <a routerLink="/about">About</a>
+// // <router-outlet></router-outlet>
+
+
+// Remarques :
+// Voir aussi : Composants pour la création de vues, Services pour la logique partagée/les gardes et Modèles pour le balisage et les directives.
+// Applications autonomes : importez RouterOutlet/ RouterLinket fournissez des routes avec provideRouter().
+// Bacs à sable/exécuteurs : utilisez-les withHashLocation()pour que les liens fonctionnent sans configuration serveur (les URL de hachage ressemblent à /#/path).
+
+// Notions de base sur les routeurs
+// Définissez un  tableau routes qui associe les chemins aux composants.
+// Fournir des itinéraires avec provideRouter()(à utiliser withHashLocation()pour les environnements de test).
+// À utiliser routerLinkpour la navigation et RouterOutletl'affichage.
+
+// const routes = [ { path: '', component: Home }, { path: 'about', component: About } ];
+// // template
+// // <a routerLink="/about">About</a>
+// // <router-outlet></router-outlet>
+
+//Exemple
+
+@Component({
+  selector: 'app-root34',
+  standalone: true,
+  imports: [RouterOutlet, RouterLink],
+  template: `
+    <h3>Router</h3>
+    <nav>
+      <a routerLink="/">Home</a> |
+      <a routerLink="/about">About</a>
+    </nav>
+    <router-outlet></router-outlet>
+  `
+})
+export class App34 {}
+
+@Component({
+  selector: 'home-view',
+  standalone: true,
+  template: `<p>Home works!</p>`
+})
+export class Home {}
+
+@Component({
+  selector: 'about-view',
+  standalone: true,
+  template: `<p>About works!</p>`
+})
+export class About {}
+
+const routes = [
+  { path: '', component: Home },
+  { path: 'about', component: About }
+];
+
+bootstrapApplication(App34, {
+  providers: [provideRouter(routes, withHashLocation())]
+});
+
+// Exemple expliqué
+// provideRouter(routes): Enregistre les itinéraires pour l'application.
+// RouterOutlet: Espace réservé où le composant de la route active s'affiche.
+// routerLinkPermet de naviguer sans recharger la page.
+// withHashLocation()Utilise des URL hachées pour que les liens fonctionnent dans les environnements sandbox sans réécriture côté serveur.
+// Remarques :
+
+// Utilisez routerLink, et non href : href cela recharge la page.
+// À utiliser routerLinkpour la navigation SPA.
+// Importations autonomes : Importez RouterOutlet/ RouterLinket fournissez des routes avec provideRouter().
