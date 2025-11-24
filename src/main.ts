@@ -83,13 +83,13 @@
 // Par défaut, le serveur de développement s'exécute sur http://localhost:4200.
 
 
-//----------------Application Angular First------------------------------
+//----------------Application Angular First App1------------------------------
 
 import { CommonModule } from '@angular/common';
-import { Component, computed, Directive, EventEmitter, HostBinding, HostListener, Input, OnDestroy, OnInit, Output, signal, } from '@angular/core';
+import { Component, computed, Directive, EventEmitter, HostBinding, HostListener, Input, OnDestroy, OnInit, Output, signal, inject, Injectable } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideRouter, RouterLink, RouterOutlet, withHashLocation } from '@angular/router';
+import { provideRouter, RouterOutlet, RouterLink, RouterLinkActive, ActivatedRoute, withHashLocation, Router } from '@angular/router';
 
 
 // Petit guide rapide : composants
@@ -133,7 +133,7 @@ bootstrapApplication(App);
 
 // Utilisez les liaisons de propriétés/attributs pour les attributs dynamiques. Cela permet ?.d'éviter les erreurs de valeur nulle.
 
-
+//----------------Application Angular First App2------------------------------
 
 @Component({
   selector: 'app-root2',
@@ -178,7 +178,7 @@ bootstrapApplication(App2);
 
 
 
-//----------------Modèles Angular : Interpolation------------------------------
+//----------------Modèles Angular : Interpolation App3------------------------------
 
 // Afficher les valeurs des composants avec {{ ... }}.
 
@@ -223,7 +223,7 @@ bootstrapApplication(App3);
 
 
 
-//----------------Variables de référence de modèle Angular------------------------------
+//----------------Variables de référence de modèle Angular App4------------------------------
 
 // Attribuez aux éléments une variable locale #var et lisez leurs valeurs ou appelez des méthodes.
 
@@ -280,7 +280,7 @@ bootstrapApplication(App4);
 // Portée : La variable existe uniquement dans le modèle où elle est déclarée.
 
 
-//----------------Navigation sécurisée contre les valeurs nulles (?.)------------------------------
+//----------------Navigation sécurisée contre les valeurs nulles (?.) App5 ------------------------------
 
 // Lisez en toute sécurité les valeurs facultatives avec ?. et fournissez des valeurs par défaut avec ??.
 
@@ -317,7 +317,9 @@ bootstrapApplication(App5);
 // Bascule : Cliquer sur « Basculer l'utilisateur » permet d'alterner user entre un utilisateur undefined et un objet pour démontrer un accès sécurisé.
 // Fusion nulle (??) : Utilisez a ?? bplutôt que a || blorsque vous souhaitez conserver des valeurs fausses valides comme 0ou ''.
 
-//----------------Qu’est-ce que la micro-syntaxe des directives structurelles ?------------------------------
+
+
+//----------------Qu’est-ce que la micro-syntaxe des directives structurelles ? App6------------------------------
 
 // Utilisez *une notation abrégée pour les directives structurelles ; Angular la développe en <ng-template>.
 
@@ -373,7 +375,7 @@ bootstrapApplication(App6);
 // *ngFor="let item of items; index as i": Parcourt le tableau items; itemest l'élément courant et iest l'indice à partir de zéro.
 
 
-//----------------Modèles Angular : ngTemplateOutlet------------------------------
+//----------------Modèles Angular : ngTemplateOutlet App7------------------------------
 
 // Réutilisez et affichez un modèle référencé avec [ngTemplateOutlet].
 
@@ -444,7 +446,7 @@ bootstrapApplication(App7);
 // <ng-container>: Un conteneur logique qui ne crée pas d'éléments DOM supplémentaires.
 
 
-//----------------Instructions de modèle Angular et $event------------------------------
+//----------------Instructions de modèle Angular et $event App8------------------------------
 
 // Gérez les événements utilisateur dans le modèle et accédez à l'événement natif via $event.
 
@@ -489,7 +491,7 @@ bootstrapApplication(App8);
 // Limitez la logique à une structure simple : effectuez les tâches simples dans le modèle ; déplacez la logique complexe dans les méthodes des composants.
 
 
-//----------------Alias ​​avec *ngIf------------------------------
+//----------------Alias ​​avec *ngIf App9------------------------------
 
 // Créez un alias local à partir d'une valeur vraie aspour éviter de répéter les expressions.
 
@@ -528,7 +530,7 @@ bootstrapApplication(App9);
 // toggle()Le bouton permet de basculer user entre null un objet et un autre pour illustrer les deux chemins possibles.
 
 
-//----------------Les pipes dans les modèles (|)------------------------------
+//----------------Les pipes dans les modèles (|) App10------------------------------
 
 // Mettez en forme et transformez les valeurs en ligne à l'aide de l'opérateur  |.
 
@@ -576,7 +578,7 @@ bootstrapApplication(App10);
 
 
 
-//----------------Attribute Binding with attr.------------------------------
+//----------------Attribute Binding with attr. App11------------------------------
 
 // Lier aux attributs HTML [attr.name] lorsqu'aucune propriété DOM n'existe.
 
@@ -625,7 +627,7 @@ bootstrapApplication(App11);
 // toggle(): Effectue des basculements widepour mettre à jour à la fois l'étiquette et l'étendue de la cellule.
 
 
-//----------------TrackBy avec *ngFor.------------------------------
+//----------------TrackBy avec *ngFor. App12------------------------------
 
 // Gardez vos listes rapides et stables en identifiant les éléments avec une clé unique via trackBy.
 
@@ -706,7 +708,7 @@ bootstrapApplication(App12);
 // export class HelloComponent {}
 
 
-//----------------Entrée des composants @Input------------------------------
+//----------------Entrée des composants @Input App13------------------------------
 
 // Transmettre des données du parent à l'enfant avec @Input().
 // Liez à partir du modèle parent avec [prop](par exemple, [name]="parentValue").
@@ -753,7 +755,7 @@ bootstrapApplication(App13);
 // Don't mutate inputs:Évitez de modifier les objets d'entrée dans les enfants ; émettez un événement et laissez le parent se mettre à jour.
 
 
-//----------------Sortie des composants @Output------------------------------
+//----------------Sortie des composants @Output ------------------------------
 // Sortie des composants
 // Notifier le parent des événements avec @Output().
 // Émettre via EventEmitter<T>; le parent écoute avec (event)="handler($event)".
@@ -811,7 +813,7 @@ bootstrapApplication(App14);
 // Remarque : Utilisez les sorties pour notifier les actions ; conservez la récupération des données et les autres effets secondaires dans les services.
 
 
-//----------------Projection de contenu------------------------------
+//----------------Projection de contenu App15------------------------------
 
 // Afficher le contenu fourni par le composant parent à l'intérieur d'un composant enfant.
 // Marquez les points d'insertion avec <ng-content>.
@@ -876,7 +878,7 @@ bootstrapApplication(App15);
 
 
 
-//----------------Crochets de cycle de vie / Lifecycle Hooks------------------------------
+//----------------Crochets de cycle de vie / Lifecycle Hooks App15b------------------------------
 // Initialisation : À utiliser ngOnInit pour les configurations nécessitant la résolution de liaisons.
 // Nettoyage : À utiliser ngOnDestroy pour nettoyer les minuteurs/abonnements.
 // D'autres crochets incluent ngOnChanges, ngAfterViewInit, etc.
@@ -899,7 +901,7 @@ export class App15b implements OnInit, OnDestroy {
 bootstrapApplication(App15b);
 
 
-//----------------Angular Data Binding / la liaison de données------------------------------
+//----------------Angular Data Binding / la liaison de données App16------------------------------
 
 // Data binding connects your component's state to the template.
 
@@ -974,7 +976,7 @@ bootstrapApplication(App16);
 // Accessibility:Si vous désactivez des éléments, expliquez pourquoi (par exemple, à l'aide d'un texte d'aide ou d'une directive ARIA) afin d'éviter toute confusion chez les utilisateurs.
 
 
-//----------------Two-way Binding------------------------------
+//----------------Two-way Binding App17------------------------------
 
 // Synchroniser le modèle et le composant : page ↔ composant.
 // À utiliser [(ngModel)]pour les contrôles de formulaire.
@@ -1023,7 +1025,7 @@ bootstrapApplication(App17);
 // Remarque : [(ngModel)] ne fonctionnera pas à moins que le  fichier FormsModule ne soit importé.
 
 
-//----------------Attribute Binding------------------------------
+//----------------Attribute Binding App18------------------------------
 
 // Liaison d'attributs
 // Certaines valeurs sont des attributs, et non des propriétés DOM (par exemple, colspan).
@@ -1085,7 +1087,7 @@ bootstrapApplication(App18);
 
 
 
-//----------------Directives Angular------------------------------
+//----------------Directives Angular ------------------------------
 
 // Les directives ajoutent un comportement aux éléments et composants existants.
 
@@ -1146,7 +1148,7 @@ bootstrapApplication(App19);
 // Évitez les opérations lourdes dans les modèles : n’appelez pas de fonctions coûteuses dans les modèles *ngFor. Effectuez plutôt les calculs dans le composant. Pour les longues listes, consultez la documentation sur les listes et utilisez les fonctions appropriées trackBy.
 // Une directive structurelle par élément hôte : ne placez pas deux *directives sur le même élément. Encadrez-en une <ng-container>si nécessaire.
 
-//----------------ngIf avec else------------------------------
+//----------------ngIf avec else App20------------------------------
 
 // Indiquez un modèle *ngIf de repli avec else.
 // Utilisez then/else la syntaxe permettant de rendre les deux branches explicites.
@@ -1214,7 +1216,7 @@ bootstrapApplication(App20);
 // Évitez le DOM superflu : utilisez- <ng-container>le pour structurer les groupes sans ajouter d’éléments supplémentaires.
 
 
-//----------------Attribute Directive (hover highlight /surlignage au survol )------------------------------
+//----------------Attribute Directive (hover highlight /surlignage au survol ) App21------------------------------
 
 // S'exécute sur un élément existant (aucun DOM créé/détruit).
 // Modifie l'apparence ou le comportement (par exemple, ajoute des styles, des classes, des attributs).
@@ -1266,7 +1268,7 @@ bootstrapApplication(App21);
 
 
 
-//----------------Événements Angular / Angular Events------------------------------
+//----------------Événements Angular / Angular Events App22------------------------------
 
 // Les événements permettent à votre modèle de réagir aux actions de l'utilisateur.
 
@@ -1332,7 +1334,7 @@ bootstrapApplication(App22);
 // Propagation/par défaut : Utilisez $event.stopPropagation()/ $event.preventDefault()lorsque nécessaire.
 
 
-//----------------Event Filtering (keyup.enter) // Filtrage des événements (touche enfoncée.entrée)------------------------------
+//----------------Event Filtering (keyup.enter) // Filtrage des événements (touche enfoncée.entrée) App23------------------------------
 
 // Utilisez des alias de touches pour exécuter des gestionnaires uniquement sur des touches spécifiques (par exemple, Entrée).
 // Maintenez la réactivité de l'interface utilisateur en mettant à jour l'état lors d'événements filtrés.
@@ -1399,7 +1401,7 @@ bootstrapApplication(App23);
 
 
 
-//----------------Debounced Input //Entrée décalée------------------------------
+//----------------Debounced Input //Entrée décalée App24------------------------------
 
 // Retardez les mises à jour jusqu'à ce que la saisie s'interrompe afin d'éviter un travail excessif.
 // Utilisez setTimeout RxJS pour amortir les changements d'entrée.
@@ -1450,7 +1452,7 @@ bootstrapApplication(App24);
 // Pour les flux de données, envisagez RxJS dans les cas avancés.
 
 
-//----------------Angular Conditional Rendering / Rendu conditionnel Angular------------------------------
+//----------------Angular Conditional Rendering / Rendu conditionnel Angular App25------------------------------
 
 // Le rendu conditionnel affiche ou masque des parties du modèle en fonction de l'état.
 
@@ -1506,7 +1508,7 @@ bootstrapApplication(App25);
 // Soyez explicite : utilisez des conditions claires (par exemple, isVisible) plutôt que des vérifications complexes de vérité/faux.
 
 
-//----------------Angular Conditional Rendering / @switch------------------------------
+//----------------Angular Conditional Rendering / @switch App26------------------------------
 
 // Activez une seule valeur avec @switchet affichez le cas correspondant.
 // Toujours fournir une valeur par défaut explicite pour les valeurs inattendues avec @default.
@@ -1557,7 +1559,7 @@ bootstrapApplication(App26);
 
 
 
-//----------------Plusieurs états avec @if------------------------------
+//----------------Plusieurs états avec @if App27------------------------------
 
 // Utilisez @if/ @else if/ @elsepour des flux multi-états lisibles.
 // Piloter les transitions d'état du composant (par exemple, les minuteurs, les drapeaux) via des signaux.
@@ -1630,7 +1632,7 @@ bootstrapApplication(App27);
 // Évitez le scintillement : pilotez l’état depuis le composant ; effacez les minuteurs et les tâches asynchrones pour éviter le scintillement de l’interface utilisateur lors des transitions.
 
 
-//----------------Listes Angular------------------------------
+//----------------Listes Angular App28------------------------------
 
 // Les listes affichent des collections d'éléments dans le modèle.
 
@@ -1695,7 +1697,7 @@ bootstrapApplication(App28);
 
 
 
-//----------------Listes avec suivi (@for)------------------------------
+//----------------Listes avec suivi (@for)  ------------------------------
 
 // Lors des modifications de la liste, Angular réconcilie les lignes DOM avec les éléments de données.
 // track fournit une identité stable (par exemple, un id) pour minimiser les modifications du DOM et préserver le focus/les entrées.
@@ -1765,7 +1767,7 @@ bootstrapApplication(App29);
 
 
 
-//----------------Listes avec vues dérivées (filtrage/tris)------------------------------
+//----------------Listes avec vues dérivées (filtrage/tris) App30------------------------------
 
 // Pour les listes filtrées/trieuses, conservez la liste source intacte.
 // Utilisez computed() pour dériver des vues filtrées/trieuses à partir de la source.
@@ -1882,7 +1884,7 @@ bootstrapApplication(App30);
 // Remarque : Évitez les opérations lourdes dans les modèles ; précalculez computed()et bouclez @forpour optimiser la vitesse des modèles.
 
 
-//----------------Angular Forms/ Formulaire Angular-----------------------------
+//----------------Angular Forms/ Formulaire Angular App31-----------------------------
 
 // Les formulaires permettent aux utilisateurs de saisir et de modifier des données dans votre application.
 
@@ -1947,7 +1949,7 @@ bootstrapApplication(App31);
 // Importations de modules : Les formulaires pilotés par modèle nécessitent FormsModule(pour les composants autonomes, ajoutez-le à imports).
 
 
-//----------------Angular Forms/ Éléments de formulaire HTML dans Angular-----------------------------
+//----------------Angular Forms/ Éléments de formulaire HTML dans Angular App32-----------------------------
 
 // Texte/Courriel/Numéro : Associer avec [(ngModel)]ou formControlName.
 // Zone de texte : Fonctionne comme un champ de saisie de texte.
@@ -2068,7 +2070,7 @@ bootstrapApplication(App32);
 // Désactiver la soumission correctement : Lier à f.invalid(modèle) ou form.invalid(réactif).
 
 
-//----------------Angular Forms/Reactive Forms / Formulaires réactifs-----------------------------
+//----------------Angular Forms/Reactive Forms / Formulaires réactifs App33-----------------------------
 
 // Construisez un arbre de FormGroup/ FormControldans le code.
 // Liez le modèle avec [formGroup]et formControlName.
@@ -2160,7 +2162,7 @@ bootstrapApplication(App33);
 // Importations de modules : Les formulaires réactifs nécessitent ReactiveFormsModule.
 
 
-//----------------Angular Router/ Routeur Angular-----------------------------
+//----------------Angular Router/ Routeur Angular App34-----------------------------
 
 // Le routeur associe les URL aux vues et permet aux utilisateurs de naviguer dans votre application.
 
@@ -2252,3 +2254,510 @@ bootstrapApplication(App34, {
 // Utilisez routerLink, et non href : href cela recharge la page.
 // À utiliser routerLinkpour la navigation SPA.
 // Importations autonomes : Importez RouterOutlet/ RouterLinket fournissez des routes avec provideRouter().
+
+
+//----------------Angular Router/ Paramètres du routeur App35-----------------------------
+
+// Capturez les variables dans les chemins avec :id(par exemple, /product/42).
+// Lisez-les via ActivatedRoute( snapshotou paramMapobservable).
+
+// { path: 'product/:id', component: Product }
+// // class Product {
+// //  id = '';
+// //  route = inject(ActivatedRoute);
+// //  ngOnInit() { this.id = this.route.snapshot.paramMap.get('id') ?? ''; }
+// // }
+
+// Exemple
+
+@Component({
+  selector: 'home-cmp',
+  standalone: true,
+  template: `<p>Home works!</p>`
+})
+export class Hame {}
+
+@Component({
+  selector: 'product-cmp',
+  standalone: true,
+  template: `<p>Product ID: {{ id }}</p>`
+})
+export class Praduct implements OnInit {
+  id = '';
+  private route = inject(ActivatedRoute);
+  ngOnInit() {
+    this.id = this.route.snapshot.paramMap.get('id') ?? '';
+  }
+}
+
+@Component({
+  selector: 'app-root35',
+  standalone: true,
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  template: `
+    <h3>Router Params</h3>
+    <nav>
+      <a routerLink="/">Home</a> |
+      <a routerLink="/product/1" routerLinkActive="active">Product 1</a> |
+      <a routerLink="/product/2" routerLinkActive="active">Product 2</a>
+    </nav>
+    <router-outlet></router-outlet>
+  `,
+  styles: [`nav a { margin-right: 6px; } .active { font-weight: bold; }`]
+})
+export class App35 {}
+
+const road = [
+  { path: '', component: Hame },
+  { path: 'praduct/:id', component: Praduct }
+];
+
+bootstrapApplication(App35, {
+  providers: [provideRouter(road, withHashLocation())]
+});
+
+// Exemple expliqué
+// product/:id: Déclare un paramètre de chemin nommé id.
+// ActivatedRoute: Lit idà partir de snapshot.paramMap.get('id')dans ngOnInit.
+// Liens : routerLink="/product/1"et /product/2démonstration de la navigation paramétrée.
+
+// Mise à jour des paramètres au sein du même composant : si vous naviguez vers la même route avec des paramètres différents, abonnez-vous à paramMap(ou params) au lieu d’utiliser un snapshot.
+
+
+
+//----------------Angular Router/ Liens actifs -----------------------------
+
+// À utiliser routerLinkActive pour basculer entre les classes lorsqu'un lien correspond.
+// Configurer { exact: true }pour les liens racines comme /.
+// <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+// <a routerLink="/about" routerLinkActive="active">About</a>
+
+// Exemple
+
+@Component({
+  standalone: true,
+  template: `<p>Home works!</p>`
+})
+export class Hume {}
+
+@Component({
+  standalone: true,
+  template: `<p>About works!</p>`
+})
+export class Aboout {}
+
+@Component({
+  selector: 'app-root36',
+  standalone: true,
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  styles: [`
+    nav a { margin-right: 8px; text-decoration: none; }
+    .active { font-weight: 600; color: seagreen; }
+  `],
+  template: `
+    <h3>Active Links (routerLinkActive)</h3>
+    <nav>
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+      <a routerLink="/about" routerLinkActive="active">About</a>
+    </nav>
+    <router-outlet></router-outlet>
+  `
+})
+export class App36 {}
+
+const roady = [
+  { path: '', component: Hume },
+  { path: 'about', component: About }
+];
+  
+bootstrapApplication(App36, {
+  providers: [provideRouter(roady, withHashLocation())]
+});
+
+// Exemple expliqué
+// routerLinkActive="active": Ajoute la classe active lorsque le lien correspond à l'URL actuelle.
+// [routerLinkActiveOptions]="{ exact: true }": Pour la racine ( /), ne marquer actif que sur correspondance exacte.
+// RouterOutlet: Affiche le composant correspondant à l'itinéraire actuel.
+
+// Remarques :
+// Exactement pour la racine : pour /les liens, configurez-les { exact: true }de sorte que les chemins parents ne les maintiennent pas actifs.
+// Appliquer aux conteneurs : Appliquez routerLinkActivecette fonction à un élément parent pour styliser des groupes de liens.
+// Plusieurs classes : Vous pouvez ajouter plusieurs classes : routerLinkActive="active bold".
+
+
+//----------------Angular Router/ Composant à chargement différé App37-----------------------------
+
+// Reportez le chargement du code jusqu'à la navigation avec loadComponentou loadChildren.
+// Améliore le temps de chargement initial en divisant les paquets.
+
+// { path: 'about', loadComponent: () => import('./about').then(m => m.About) }
+
+// Exemple
+
+@Component({
+  standalone: true,
+  template: `<p>Home works!</p>`
+})
+export class Hime {}
+
+@Component({
+  standalone: true,
+  template: `<p>About works (lazy)!</p>`
+})
+export class Abiut {}
+
+@Component({
+  selector: 'app-root37',
+  standalone: true,
+  imports: [RouterOutlet, RouterLink],
+  styles: [`
+    nav a { margin-right: 8px; text-decoration: none; }
+  `],
+  template: `
+    <h3>Lazy-loaded Component (loadComponent)</h3>
+    <nav>
+      <a routerLink="/">Home</a>
+      <a routerLink="/about">About (lazy)</a>
+    </nav>
+    <router-outlet></router-outlet>
+  `
+})
+export class App37 {}
+
+const roadu = [
+  { path: '', component: Hime },
+  // Use Promise.resolve to simulate lazy loading without dynamic imports
+  { path: 'about', loadComponent: () => Promise.resolve(Abiut) }
+];
+
+bootstrapApplication(App37, {
+  providers: [provideRouter(roadu, withHashLocation())]
+});
+
+// Exemple expliqué
+// loadComponent: Diffère le chargement du composant de la route jusqu'à la navigation (ici simulée avec Promise.resolve).
+// Itinéraires : Home est impatient ; About est paresseux.
+// Navigation : Cliquer sur « À propos (facile) » charge et affiche le composant à la demande.
+
+// Remarques :
+// Ordre des routes et caractères génériques : placez les routes génériques en dernier afin qu’elles n’empiètent pas sur les autres routes.
+// Actualisation des liens profonds : sans réécriture côté serveur, les actualisations peuvent renvoyer une erreur 404.
+// Dans les démos/bacs à sable, utilisez withHashLocation().
+
+
+//----------------Angular Router/ Route Guard (canActivate) App38-----------------------------
+
+// Les gardes décident si la navigation est autorisée.
+// Retour true(autoriser), false/ UrlTree(bloquer/redirection), ou équivalents asynchrones.
+
+// export const authGuard = () => isLoggedIn ? true : inject(Router).createUrlTree(['/']);
+// { path: 'protected', component: Protected, canActivate: [authGuard] }
+
+// Exemple
+
+let loggedIn = false;
+
+export const authGuard = () => {
+  if (loggedIn) return true;
+  const router = inject(Router);
+  return router.createUrlTree(['/']);
+};
+
+@Component({
+  standalone: true,
+  template: `<p>Home (public).</p>
+<p>Login to access protected route.</p>`
+})
+export class Hcme {}
+
+@Component({
+  standalone: true,
+  template: `<p>Protected works! You are logged in.</p>`
+})
+export class Protected {}
+
+@Component({
+  selector: 'app-root38',
+  standalone: true,
+  imports: [RouterOutlet, RouterLink],
+  styles: [`
+    nav a { margin-right: 8px; text-decoration: none; }
+    .status { margin-left: 8px; font-weight: 600; }
+  `],
+  template: `
+    <h3>Route Guard (canActivate)</h3>
+    <div class="toolbar">
+      <button (click)="toggle()">{{ loggedIn ? 'Log out' : 'Log in' }}</button>
+      <span class="status">Status: {{ loggedIn ? 'Logged in' : 'Logged out' }}</span>
+    </div>
+    <nav>
+      <a routerLink="/">Home</a>
+      <a routerLink="/protected">Protected</a>
+    </nav>
+    <router-outlet></router-outlet>
+  `
+})
+export class App38 {
+  get loggedIn() { return loggedIn; }
+  toggle() { loggedIn = !loggedIn; }
+}
+
+const roctes = [
+  { path: '', component: Hcme },
+  { path: 'protected', component: Protected, canActivate: [authGuard] }
+];
+
+bootstrapApplication(App38, {
+  providers: [provideRouter(roctes, withHashLocation())]
+});
+
+// Exemple expliqué
+// authGuard: Renvoie une valeur truelorsque la connexion est établie ; sinon, renvoie une UrlTreeURL qui redirige vers /.
+// inject(Router): Accède au routeur pour créer une redirection UrlTreeà l'intérieur de la fonction de garde.
+// canActivateApplique la protection à l' /protecteditinéraire.
+// Bascule : Ce bouton permet de basculer l' état de connexion pour tester les deux branches.
+
+// Types de retour de Guard : Retourne boolean, UrlTree, ou un observable/une promesse de ceux-ci.
+
+
+//----------------Services Angular et injection de dépendances App39-----------------------------
+
+// Les services organisent la logique et l'état réutilisables en dehors des composants.
+
+// Services et éléments essentiels de DI----
+// Quoi : Un service contient une logique/un état réutilisable. L’injection de dépendances (DI) fournit des instances là où c’est nécessaire.
+// Portée : Fournir un composant rootpour un singleton partagé ou un composant pour des instances isolées.
+// Cas d'utilisation : Récupération de données, mise en cache, règles métier, état inter-composants.
+// Modèle mental : L’injection de dépendances est comme une prise électrique : vous branchez et Angular vous fournit une instance prête à l’emploi.
+// Décorateur : À utiliser @Injectable()sur les classes qui injectent d'autres services.
+
+
+// import { Injectable } from '@angular/core';
+
+// @Injectable({ providedIn: 'root' })
+// export class CounterService { value = 0; inc() { this.value++; } }
+
+// // Inject in a component
+// // constructor(public counter: CounterService) {}
+
+// Remarques :
+// Voir aussi : Composants pour consommer des services, Routeur pour les gardes utilisant des services et HTTP pour les services qui récupèrent des données.
+// À utiliser @Injectable({ providedIn: 'root' })pour les singletons à l'échelle de l'application.
+// Fournissez un composant lorsque vous avez besoin d'instances isolées.
+// Utilisez-les inject()dans des fonctions telles que les gardes de route pour récupérer les dépendances en dehors des constructeurs.
+
+// Principes de base du service----
+// Décorez les classes avec @Injectable()(obligatoire si elles injectent d'autres services).
+// Injectez les services dans les constructeurs pour pouvoir les utiliser dans les composants.
+// À utiliser providedIn: 'root'pour un singleton partagé.
+
+// @Injectable({ providedIn: 'root' })
+// export class DataService {}
+
+// // class App { constructor(private data: DataService) {} }
+
+// Exemple
+
+@Injectable({ providedIn: 'root' })
+export class CounterService {
+  value = 0;
+  inc() { this.value++; }
+  dec() { this.value--; }
+  reset() { this.value = 0; }
+}
+
+@Component({
+  selector: 'app-root39',
+  standalone: true,
+  template: `
+    <h3>Services</h3>
+    <p>Counter: {{ counter.value }}</p>
+    <button (click)="counter.inc()">+</button>
+    <button (click)="counter.dec()">-</button>
+    <button (click)="counter.reset()">Reset</button>
+  `
+})
+export class App39 {
+  constructor(public counter: CounterService) {}
+}
+
+bootstrapApplication(App39);
+
+// Exemple expliqué
+// @Injectable({ providedIn: 'root' }): Enregistre un service unique disponible dans toute l'application.
+// Injecter dans le constructeur : constructor(public counter: CounterService)expose le service au modèle.
+// Méthodes : Appelez inc()// pour mettre à jour dec()l' reset()état partagé.
+
+// Remarques :
+// Métadonnées requises lors de l'injection : si un service injecte d'autres services, ajoutez-les @Injectable()afin que l'injection de dépendances puisse générer des métadonnées.
+// Limitez l'état au minimum : évitez les grands états partagés et modifiables dans les services ; utilisez des méthodes et des valeurs de retour explicites.
+// Amorçage autonome : assurez-vous que les fournisseurs sont enregistrés lorsque cela est nécessaire et utilisez-les inject()dans des constructions fonctionnelles (par exemple, des gardes).
+
+
+//----------------Service partagé entre les composants App40-----------------------------
+
+// providedIn: 'root'partage une instance à travers l'application.
+// La mise à jour d'un composant se répercute sur les autres composants utilisant le même service.
+
+// <counter-a></counter-a>
+// <counter-b></counter-b>
+// <!-- Both use the same service instance -->
+
+// Exemple
+
+@Injectable({ providedIn: 'root' })
+export class CountrService {
+  value = 0;
+  inc() { this.value++; }
+  dec() { this.value--; }
+}
+
+@Component({
+  selector: 'counter-a',
+  standalone: true,
+  template: `
+    <h4>Counter A</h4>
+    <p>Value: {{ counter.value }}</p>
+    <button (click)="counter.inc()">+1</button>
+    <button (click)="counter.dec()">-1</button>
+  `
+})
+export class CounterA {
+  constructor(public counter: CountrService) {}
+}
+
+@Component({
+  selector: 'counter-b',
+  standalone: true,
+  template: `
+    <h4>Counter B</h4>
+    <p>Value: {{ counter.value }}</p>
+    <button (click)="counter.inc()">+1</button>
+    <button (click)="counter.dec()">-1</button>
+  `
+})
+export class CounterB {
+  constructor(public counter: CountrService) {}
+}
+
+@Component({
+  selector: 'app-root40',
+  standalone: true,
+  imports: [CounterA, CounterB],
+  template: `
+    <h3>Shared Service Across Components</h3>
+    <counter-a></counter-a>
+    <counter-b></counter-b>
+    <p><em>Both components use the same CounterService instance.</em></p>
+  `
+})
+export class App40 {}
+
+bootstrapApplication(App40);
+
+// Exemple expliqué
+// providedIn: 'root'partage une instance à travers l'application.
+// État partagé : Cliquer sur +/− dans un composant met à jour la valeur affichée dans l'autre.
+// Accès au modèle : Injecté de manière à publicce que le modèle puisse lire counter.valueet appeler des méthodes.
+
+// Remarques :
+// Singleton vs local : providedIn: 'root' génère une seule instance partagée ; fournir un composant crée des instances distinctes par sous-arbre.
+// Définissez clairement la portée : fournissez un niveau de partage adapté à vos besoins pour éviter les surprises.
+
+
+
+//----------------Service fourni par composant (DI hiérarchique) App41-----------------------------
+
+// Fournissez un service dans un composant providers pour créer une instance locale pour son sous-arbre.
+// Les sous-arbres frères reçoivent des instances distinctes.
+
+// @Component({ providers: [LocalCounterService] })
+// export class Panel {}
+
+// Exemple
+
+@Injectable()
+export class LcalCounterService {
+  id = Math.floor(Math.random() * 10000);
+  value = 0;
+  inc() { this.value++; }
+}
+
+@Component({
+  selector: 'counter-view',
+  standalone: true,
+  template: `
+    <p>Service #{{ svc.id }} value: {{ svc.value }}</p>
+    <button (click)="svc.inc()">+1</button>
+  `
+})
+export class CounterView {
+  constructor(public svc: LcalCounterService) {}
+}
+
+@Component({
+  selector: 'panel-a',
+  standalone: true,
+  imports: [CommonModule, CounterView],
+  providers: [LcalCounterService],
+  template: `
+    <h4>Panel A (own provider)</h4>
+    <counter-view></counter-view>
+    <counter-view></counter-view>
+  `
+})
+export class PanelA {}
+
+@Component({
+  selector: 'panel-b',
+  standalone: true,
+  imports: [CommonModule, CounterView],
+  providers: [LcalCounterService],
+  template: `
+    <h4>Panel B (own provider)</h4>
+    <counter-view></counter-view>
+    <counter-view></counter-view>
+  `
+})
+export class PanelB {}
+
+@Component({
+  selector: 'app-root41',
+  standalone: true,
+  imports: [CommonModule, PanelA, PanelB],
+  styles: [`
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    h4 { margin: 0 0 8px; }
+    button { margin-top: 6px; }
+  `],
+  template: `
+    <h3>Component-Provided Service (Hierarchical DI)</h3>
+    <p>Each panel provides its own service instance. Counters inside the same panel share the instance. Different panels do not.</p>
+    <div class="grid">
+      <panel-a></panel-a>
+      <panel-b></panel-b>
+    </div>
+  `
+})
+export class App41 {}
+
+bootstrapApplication(App41);
+
+
+// Exemple expliqué
+// providers: [LcalCounterService]: Chaque panneau crée une instance distincte du service.
+// Partage au sein du panneau : Les CounterViewinstances à l'intérieur d'un panneau partagent la même instance de service.
+// Isolation entre les panneaux : Les panneaux A et B ont des instances de service distinctes.
+
+// Remarques :
+
+// Plusieurs instances attendues : chaque sous-arbre de composants fourni obtient sa propre instance ; les composants frères ne la partagent pas.
+// Évitez les dépendances circulaires : deux services s’injectant l’un dans l’autre échoueront ; extrayez la logique commune dans un troisième service ou repensez la conception.
+
+// Conseils de conception de services
+// Veillez à ce que les services soient ciblés et faciles à tester :
+
+// Évitez le couplage des composants : n’injectez pas de composants dans les services ; veillez à ce que les services soient indépendants de l’interface utilisateur.
+// Exposez des API claires : utilisez des méthodes simples renvoyant des valeurs simples ou des Observables ; gardez l’état interne privé.
+// Configuration via des jetons : utilisez des jetons d’injection (une clé de recherche unique, souvent une classe ou un InjectionTokenobjet) pour les valeurs configurables afin de simplifier les tests et la réutilisation.
+// Déterminer délibérément la portée : à utiliser providedIn: 'root'pour les singletons à l’échelle de l’application ; à prévoir au niveau d’un composant pour les instances isolées.
