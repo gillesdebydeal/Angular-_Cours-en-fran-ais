@@ -90,6 +90,12 @@ import { Component, computed, Directive, EventEmitter, HostBinding, HostListener
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter, RouterOutlet, RouterLink, RouterLinkActive, ActivatedRoute, withHashLocation, Router } from '@angular/router';
+import { provideHttpClient, HttpClient, withInterceptors, HttpResponse, HttpErrorResponse, HttpRequest, HttpHandlerFn, } from '@angular/common/http';
+import { of, throwError, interval } from 'rxjs';
+import { JsonPipe } from '@angular/common';
+import { map, delay, startWith } from 'rxjs/operators';
+import { Pipe, PipeTransform } from '@angular/core';
+import { ViewChild, ElementRef, AfterViewInit } from '@angular/core';
 
 
 // Petit guide rapide : composants
@@ -2761,3 +2767,731 @@ bootstrapApplication(App41);
 // Exposez des API claires : utilisez des méthodes simples renvoyant des valeurs simples ou des Observables ; gardez l’état interne privé.
 // Configuration via des jetons : utilisez des jetons d’injection (une clé de recherche unique, souvent une classe ou un InjectionTokenobjet) pour les valeurs configurables afin de simplifier les tests et la réutilisation.
 // Déterminer délibérément la portée : à utiliser providedIn: 'root'pour les singletons à l’échelle de l’application ; à prévoir au niveau d’un composant pour les instances isolées.
+
+
+//----------------Angular HttpClient App42-----------------------------
+
+// HttpClient permet à votre application de récupérer et d'envoyer des données via HTTP.
+
+// Notions essentielles du HTTP----
+// Client : Utilisé HttpClientpour récupérer et envoyer du JSON.
+// Observables : Les méthodes HTTP renvoient des Observables. Utilisez `https` subscribe()ou le asyncpipe.
+// UX : Afficher les messages de chargement et effacer les messages d'erreur.
+// À fournir une seule fois : Inscrivez-vous provideHttpClient()au démarrage.
+
+
+// import { provideHttpClient, HttpClient } from '@angular/common/http';
+
+// // Bootstrap
+// // bootstrapApplication(App, { providers: [provideHttpClient()] });
+
+// // Use in a component
+// // http.get<User[]>('/api/users').subscribe({ next: d => users = d });
+
+
+// Remarques :
+// Voir aussi : Services pour encapsuler la logique HTTP, Routeur pour les navigations après les requêtes et Modèles pour le rendu des listes et des états.
+// Fournir au client les provideHttpClient()éléments de base.
+// Utilisez des interfaces utilisateur non bloquantes avec des états de chargement et d'erreur ; tenez compte de CORS (système de sécurité du navigateur qui contrôle quelles origines peuvent appeler une API) lors de l'appel d'API publiques.
+// URL de base et environnement : centralisez l’URL/configuration de base de l’API dans un jeton ou une constante et réutilisez-la dans les services.
+// Sécurité : Valider les parties non fiables des URL ; éviter d'interpoler directement les données brutes saisies par l'utilisateur dans les URL des requêtes.
+
+
+// Requêtes GET----
+// Lire les données avec http.get<T>().
+// Suivi loadinget errorétat pour l'expérience utilisateur.
+// Mettre à jour l'état du composant dans l'abonnement.
+
+// loading = true; error = '';
+// http.get<User[]>('/api/users').subscribe({
+//   next: d => { users = d; loading = false; },
+//   error: () => { error = 'Failed to load'; loading = false; }
+// });
+
+// Exemple
+
+@Component({
+  selector: 'app-root42',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
+    <h3>HttpClient</h3>
+    <button (click)="load()">Load Users</button>
+    <p *ngIf="loading">Loading...</p>
+    <p *ngIf="error" style="color:crimson">{{ error }}</p>
+    <ul>
+      <li *ngFor="let u of users">{{ u.name }} ({{ u.email }})</li>
+    </ul>
+  `
+})
+export class App42 {
+  http = inject(HttpClient);
+  users: any[] = [];
+  loading = false;
+  error = '';
+
+  load() {
+    this.loading = true;
+    this.error = '';
+    this.http.get<any[]>('https://jsonplaceholder.typicode.com/users')
+      .subscribe({
+        next: (data) => { this.users = data; this.loading = false; },
+        error: () => { this.error = 'Failed to load users'; this.loading = false; }
+      });
+  }
+}
+
+bootstrapApplication(App42, { providers: [provideHttpClient()] });
+
+// Exemple expliqué
+// provideHttpClient(): Enregistre les services HTTP pour l'application.
+// http.get<any[]>(): Récupère les données utilisateur au format JSON à partir d'une API publique.
+// Gestion de l'état : loadinget errorindiquent le statut de la requête et affichent les messages appropriés dans le modèle.
+// inject(HttpClient)Récupère le client dans un composant autonome.
+// Indicateurs UX : loading et error pilotent le modèle (spinner/message).
+
+// Remarques :
+// Adapté à une utilisation autonome : à utiliser provideHttpClient()plutôt que d’importer HttpClientModule.
+// Transversal : Utilisez des intercepteurs (points d’entrée sur chaque requête/réponse) pour l’authentification/la journalisation ; enregistrez-vous une seule fois au niveau approprié.
+// UX : Évitez les clics multiples en désactivant le bouton pendant le chargement.
+// CORS : Si les appels échouent dans le navigateur mais fonctionnent avec curl, il peut s’agir d’un problème de CORS ; utilisez des API qui autorisent votre origine ou un proxy.
+// Saisie et options : Utilisez get<MyType>()et créez des options avec HttpParams/ HttpHeaders.
+
+
+//----------------Angular HttpClient / Requêtes POST App43-----------------------------
+
+// Créez des données avec http.post<T>().
+// Désactivez le bouton lors de l'envoi pour éviter les doublons.
+// Afficher le résultat renvoyé ou un message d'erreur.
+
+// loading = true; error = ''; result = null;
+// http.post<Post>('/api/posts', { title, body }).subscribe({
+//   next: r => { result = r; loading = false; },
+//   error: () => { error = 'Failed to create'; loading = false; }
+// });
+
+// Exemple
+
+@Component({
+  selector: 'app-root43',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
+    <h3>HttpClient POST</h3>
+    <button (click)="createPost()" [disabled]="loading">Create Post</button>
+    <p *ngIf="loading">Sending...</p>
+    <p *ngIf="error" style="color:crimson">{{ error }}</p>
+    <div *ngIf="result">
+      <p>Created Post ID: {{ result.id }}</p>
+      <p>Title: {{ result.title }}</p>
+    </div>
+  `
+})
+export class App43 {
+  http = inject(HttpClient);
+  loading = false;
+  error = '';
+  result: any = null;
+
+  createPost() {
+    this.loading = true;
+    this.error = '';
+    this.result = null;
+    this.http.post<any>('https://jsonplaceholder.typicode.com/posts', {
+      title: 'foo',
+      body: 'bar',
+      userId: 1
+    }).subscribe({
+      next: (res) => { this.result = res; this.loading = false; },
+      error: () => { this.error = 'Failed to create post'; this.loading = false; }
+    });
+  }
+}
+
+bootstrapApplication(App43, { providers: [provideHttpClient()] });
+
+// Exemple expliqué
+// http.post<any>(): Envoie une requête POST avec des données JSON à une API publique.
+// Désactivation du bouton : [disabled]="loading"empêche les envois en double pendant le traitement.
+// Gestion de l'état : loadinget errorindiquent le statut de la requête et affichent les messages appropriés dans le modèle.
+// Résultat : Affiche les données renvoyées (ID et titre du post créé).
+
+// Remarques :
+
+// Valider les entrées : envoyer la charge utile minimale et validée attendue par le serveur ; afficher clairement les erreurs de champ.
+// Idempotence : Évitez les envois en double ; gardez le bouton désactivé pendant l’envoi et après la réussite, le cas échéant.
+// Gérer les erreurs : afficher un message d’erreur clair et permettre à l’utilisateur de réessayer ; 
+// maintenir la réactivité de l’interface utilisateur grâce à un indicateur de chargement.
+
+
+//----------------Angular HttpClient / Gestion des erreurs App44-----------------------------
+
+// Afficher systématiquement un message utile et permettre de réessayer.
+// Vérifiez statusles codes pour décider de réessayer ou d'échouer rapidement.
+// Maintenez la réactivité de l'interface utilisateur grâce à un indicateur de chargement.
+
+// error = ''; loading = true;
+// http.get('/api/data').subscribe({
+//   next: r => { data = r; loading = false; },
+//   error: err => { error = `Request failed (status ${'{'}err?.status ?? 'unknown'{}})`; loading = false; }
+// });
+
+// Exemple
+
+// Fake HTTP interceptor so the demo works without external network calls
+function mockHttp(req: HttpRequest<any>, next: HttpHandlerFn) {
+  if (req.method === 'GET' && req.url.includes('jsonplaceholder.typicode.com/usersx')) {
+    return throwError(() => new HttpErrorResponse({ status: 404, statusText: 'Not Found', url: req.url }));
+  }
+  if (req.method === 'GET' && req.url.includes('jsonplaceholder.typicode.com/users')) {
+    const body = [
+      { id: 1, name: 'Leanne Graham', email: 'leanne@example.com' },
+      { id: 2, name: 'Ervin Howell', email: 'ervin@example.com' }
+    ];
+    return of(new HttpResponse({ status: 200, body }));
+  }
+  return next(req);
+}
+
+@Component({
+  selector: 'app-root44',
+  standalone: true,
+  imports: [CommonModule],
+  styles: [`
+    button { margin-right: 8px; }
+    .error { color: crimson; }
+    .ok { color: seagreen; }
+  `],
+  template: `
+    <h3>HTTP Error Handling</h3>
+
+    <div>
+      <button (click)="loadOk()" [disabled]="loading">Load OK</button>
+      <button (click)="loadFail()" [disabled]="loading">Load Fail</button>
+      <button (click)="retry()" [disabled]="!lastAction || loading">Retry</button>
+    </div>
+
+    <p *ngIf="loading">Loading...</p>
+    <p *ngIf="error" class="error">{{ error }}</p>
+    <p *ngIf="!error && data" class="ok">Loaded {{ isArray(data) ? data.length + ' items' : '1 item' }}</p>
+
+    <ul *ngIf="isArray(data)">
+      <li *ngFor="let u of data">{{ u.name }} ({{ u.email }})</li>
+    </ul>
+  `
+})
+export class App44 {
+  http = inject(HttpClient);
+  loading = false;
+  error = '';
+  data: any[] | null = null;
+  lastAction = '';
+  isArray(value: unknown): value is any[] { return Array.isArray(value as any); }
+
+  fetch(url: string): void {
+    this.loading = true;
+    this.error = '';
+    this.data = null;
+    this.http.get<any[]>(url).subscribe({
+      next: (res) => { this.data = res; this.loading = false; },
+      error: (err) => {
+        const status = err?.status ?? 'unknown';
+        this.error = `Request failed (status ${status}). Please try again.`;
+        this.loading = false;
+      }
+    });
+  }
+
+  loadOk() {
+    this.lastAction = 'ok';
+    this.fetch('https://jsonplaceholder.typicode.com/users');
+  }
+
+  loadFail() {
+    this.lastAction = 'fail';
+    this.fetch('https://jsonplaceholder.typicode.com/usersx');
+  }
+
+  retry() {
+    if (this.lastAction === 'ok') this.loadOk();
+    else if (this.lastAction === 'fail') this.loadFail();
+  }
+}
+
+bootstrapApplication(App44, { providers: [provideHttpClient(withInterceptors([mockHttp]))] });
+
+// Exemple expliqué
+// mockHttp: Intercepteur HTTP factice qui simule une réussite et un échec pour les appels API.
+// Gestion des erreurs : Affiche un message d'erreur avec le code d'état HTTP en cas d'échec de la requête.
+// Bouton Réessayer : Permet de réessayer la dernière action (chargement réussi ou échoué).
+// Indicateur de chargement : Affiche "Loading..." pendant le traitement de la requête.
+
+// Message d'erreur : Créez un message utile à partir de err.status; gardez l'interface utilisateur réactive avec loading.
+// Nouvelle tentative : Stockez les données lastActionet associez un retry()bouton pour relancer la dernière requête.
+// Réussite vs Échec : Des méthodes distinctes permettent de démontrer les processus de réussite et d'échec.
+
+// Remarques :
+// Ne dissimulez pas les erreurs : affichez un message utile aux utilisateurs et consignez les détails pour le débogage.
+// Stratégie de nouvelle tentative : ne réessayer qu’en cas d’erreurs transitoires (par exemple, 5xx) ; éviter de réessayer en cas d’erreurs client 4xx.
+// Commentaires : Afficher un message d’erreur clair et permettre à l’utilisateur de réessayer ; maintenir l’interface utilisateur réactive avec un indicateur de chargement.
+// Annulation des requêtes obsolètes : en cas d’entrée rapide, basculez vers le flux le plus récent (par exemple, switchMap) pour éviter les conflits.
+// Intercepteurs : centralisez les en-têtes d’authentification, la journalisation et les nouvelles tentatives pour réduire la taille des composants.
+
+
+//----------------Angular HttpClient / Intercepteurs HTTP App45-----------------------------
+
+// Exécuter une logique transversale sur chaque requête/réponse (par exemple, en-têtes d'authentification, journalisation).
+// Inscrivez-vous une seule fois sur Bootstrap avec provideHttpClient(...).
+
+// import { HttpInterceptorFn, provideHttpClient, withInterceptors } from '@angular/common/http';
+
+// export const authInterceptor: HttpInterceptorFn = (req, next) => {
+//   const cloned = req.clone({ setHeaders: { Authorization: 'Bearer TOKEN' } });
+//   return next(cloned);
+// };
+
+// bootstrapApplication(App, {
+//   providers: [provideHttpClient(withInterceptors([authInterceptor]))]
+// });
+
+// Exemple
+
+
+const logInterceptor = (req: HttpRequest<any>, next: HttpHandlerFn) => {
+  console.log('Request', req.method, req.url);
+  return next(req);
+};
+
+// Mock interceptor so the demo runs without external network
+const mockInterceptor = (req: HttpRequest<any>, next: HttpHandlerFn) => {
+  if (req.method === 'GET' && req.url.includes('jsonplaceholder.typicode.com/todos/1')) {
+    const body = { id: 1, title: 'Mocked todo', completed: false };
+    return of(new HttpResponse({ status: 200, body }));
+  }
+  return next(req);
+};
+
+@Component({
+  selector: 'app-root45',
+  standalone: true,
+  imports: [JsonPipe],
+  template: `
+    <h3>HTTP Interceptor</h3>
+    <button (click)="load()">Load</button>
+    <pre>{{ data | json }}</pre>
+  `
+})
+class App45 {
+  #http = inject(HttpClient);
+  data: any;
+  load() {
+    this.#http.get('https://jsonplaceholder.typicode.com/todos/1').subscribe(r => this.data = r);
+  }
+}
+
+bootstrapApplication(App45, { providers: [provideHttpClient(withInterceptors([mockInterceptor, logInterceptor]))] });
+
+// Exemple expliqué
+// logInterceptor: Intercepteur HTTP qui journalise chaque requête sortante.
+// mockInterceptor: Intercepteur factice qui simule une réponse pour une URL spécifique.
+// provideHttpClient(withInterceptors(...)): Enregistre les intercepteurs pour l'application.
+// http.get(): Effectue une requête GET qui passe par les intercepteurs enregistrés.
+// withInterceptors([...]): Enregistre les fonctions d'interception pour toutes les requêtes.
+// Intercepteur : Une fonction (req, next)qui peut req.clone(...)modifier la requête, puis appelle next(req).
+// provideHttpClient(): Active HttpClient et compose les intercepteurs au démarrage.
+
+
+//----------------Angular Pipes / tuyaux App46-----------------------------
+
+// Les pipes formatent les valeurs dans les modèles |(par exemple, date, devise, pourcentage).
+
+// Les éléments essentiels des pipes / tuyaux----
+// Quoi : Les pipes permettent de formater les valeurs dans les modèles |(par exemple, date, devise, pourcentage).
+// Asynchrone : Le async pipe s'abonne aux Observables et affiche la dernière valeur, se désabonnant automatiquement.
+// Affichage uniquement : les pipes modifient l’affichage d’une valeur, et non les données sous-jacentes.
+// Fonctionnement pur par défaut : les pipes purs s’exécutent lorsque les références d’entrée changent ; 
+// évitent la modification sur place des tableaux/objets.
+
+// {{ title | uppercase }}
+// {{ price | currency:'USD' }}
+// {{ today | date:'short' }}
+
+
+// Remarques :
+// Voir aussi : Modèles pour l’affichage des valeurs, Liaison de données pour l’interpolation et les entrées, et HTTP pour les flux de données avec async.
+// Importer CommonModuleles tuyaux intégrés dans les composants autonomes.
+// Pour les tuyaux personnalisés, utilisez @Pipe({ standalone: true })et ajoutez le tuyau au composant imports.
+
+// Tuyaux de base----
+// Formatez les chaînes de caractères, les nombres, les dates et bien plus encore grâce aux pipes intégrés.
+// Beaucoup acceptent des options (par exemple, currency:'USD', date:'short').
+// Conservez la logique métier dans les composants/services ; les pipes servent à la présentation.
+
+// {{ title | uppercase }}
+// {{ price | currency:'USD' }}
+// {{ today | date:'mediumDate' }}
+// {{ percent | percent:'1.0-2' }}
+
+//Exemple
+
+
+@Component({
+  selector: 'app-root46',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
+    <h3>Pipes</h3>
+    <p>{{ title | uppercase }}</p>
+    <p>{{ price | currency:'USD' }}</p>
+    <p>{{ today | date:'mediumDate' }}</p>
+    <p>{{ percent | percent:'1.0-2' }}</p>
+  `
+})
+export class App46 {
+  title = 'Angular';
+  price = 1234.5;
+  today = new Date();
+  percent = 0.3495;
+}
+
+bootstrapApplication(App46);
+
+// Exemple expliqué
+// Pipes intégrés : Utilise les pipes uppercase, currency, date et percent pour formater les valeurs dans le modèle.
+// Options de pipe : Fournit des options spécifiques aux pipes (par exemple, 'USD' pour currency et 'mediumDate' pour date).
+// Données d'exemple : Définit des propriétés dans le composant pour démontrer le formatage.
+// uppercase/ currency/ date/ percent: Format de chaînes de caractères, de nombres et de dates intégré.
+// Options : De nombreux tuyaux acceptent des paramètres (par exemple, currency:'USD', date:'mediumDate', percent:'1.0-2').
+// Fonctionnement pur par défaut : les pipes purs recalculent lorsque la référence d’entrée change ; évitent les mutations sur place.
+// Remarques :
+
+// Performances : Évitez les calculs lourds dans les pipelines ; utilisez le précalcul dans les composants/services.
+// Fonctions pures et mutations : les fonctions pures s’exécutent lorsque la référence d’entrée change. Si vous modifiez des tableaux ou des objets directement, 
+// la fonction ne s’exécutera pas à nouveau ; une nouvelle référence sera créée.
+
+
+//----------------Angular Pipes / Pipe asynchrone App47-----------------------------
+
+// Afficher la dernière valeur d'un Observable.
+// L'abonnement se désinscrit automatiquement lorsque la vue est détruite.
+// Utilisez-le value$ | async as valuepour vous abonner une seule fois et le réutiliser.
+
+// <ng-container *ngIf="users$ | async as users; else loading">
+//   <li *ngFor="let u of users">{{ u.name }}</li>
+// </ng-container>
+// <ng-template #loading>Loading...</ng-template>
+
+// Exemple
+
+@Component({
+  selector: 'app-root47',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
+    <h3>Async Pipe</h3>
+    <p>Time: {{ time$ | async | date:'mediumTime' }}</p>
+
+    <h4>Users (delayed)</h4>
+    <p *ngIf="!(users$ | async); else list">Loading...</p>
+    <ng-template #list>
+      <ul>
+        <li *ngFor="let u of (users$ | async)">{{ u.name }}</li>
+      </ul>
+    </ng-template>
+  `
+})
+export class App47 {
+  time$ = interval(1000).pipe(map(() => new Date()));
+  users$ = of([{ name: 'Alice' }, { name: 'Bob' }, { name: 'Carol' }]).pipe(delay(1200));
+}
+
+bootstrapApplication(App47);
+
+// Exemple expliqué
+// time$: Observable qui émet l'heure actuelle chaque seconde.
+// users$: Observable qui émet une liste d'utilisateurs après un délai de 1,2 seconde.
+// async pipe : Utilisé pour s'abonner aux Observables dans le modèle et afficher les valeurs.
+// Indicateur de chargement : Affiche "Loading..." jusqu'à ce que les données des utilisateurs soient disponibles.
+
+// Remarques :
+
+// Abonnement unique : évitez d’utiliser | async plusieurs fois le même Observable dans la même zone de modèle ; utilisez- | async as valuele une seule fois et réutilisez-le value.
+// Espaces réservés au chargement : à combiner avec *ngIfun elsemodèle pour un état de chargement convivial.
+// Listes : lors de l’itération sur des tableaux en flux continu, ajoutez trackBy-les *ngForpour une identité stable et de meilleures performances
+
+
+//----------------Angular Pipes / Custom Pipe App47-----------------------------
+
+// Créez des formateurs petits et réutilisables avec @Pipe.
+// Marquer comme standaloneet importer dans les composants.
+// Par défaut, les tuyaux sont purs ; évitez les tuyaux impurs sauf nécessité.
+
+// import { Pipe, PipeTransform } from '@angular/core';
+
+// @Pipe({ name: 'titlecase2', standalone: true })
+// export class TitleCase2Pipe implements PipeTransform {
+//   transform(v: string): string { /* ...format... */ return v; }
+// }
+
+// {{ title | titlecase2 }}
+
+// Exemple
+
+@Pipe({ name: 'titlecase2', standalone: true })
+export class TitleCase2Pipe {
+  transform(value:any) {
+    if (!value) return '';
+    return String(value)
+      .split(/\s+/)
+      .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+      .join(' ');
+  }
+}
+
+@Component({
+  selector: 'app-root48',
+  standalone: true,
+  imports: [CommonModule, FormsModule, TitleCase2Pipe],
+  template: `
+    <h3>Custom Pipe</h3>
+    <label>
+      Text: <input [(ngModel)]="text" placeholder="type here" />
+    </label>
+    <p>Original: {{ text }}</p>
+    <p>TitleCase2: {{ text | titlecase2 }}</p>
+  `
+})
+export class App48 {
+  text = 'hello angular pipes';
+}
+
+bootstrapApplication(App48);
+
+// Exemple expliqué
+// @Pipe({ standalone: true }): Déclare un tuyau réutilisable et importable.
+// transform(value: string): Implémente la logique de formatage et renvoie une chaîne de caractères.
+// Utilisation : Dans le modèle, appliquez avec {{ text | titlecase2 }}.
+
+// Remarques :
+// Les canaux impurs : ils s’exécutent à chaque détection de changement et peuvent nuire aux performances. Utilisez des canaux purs ; ne les marquez comme impurs qu’en cas de stricte nécessité.
+// Aucun effet secondaire : les pipelines doivent rester déterministes et exempts d'effets secondaires (pas de journalisation, pas d'appels de service).
+// Gestion des valeurs nulles : Traitez les entrées null/ undefinedavec élégance afin d'éviter les erreurs de modèle.
+
+
+//----------------Angular Lifecycle Hooks App49-----------------------------
+
+// Les hooks de cycle de vie sont des méthodes qu'Angular appelle à des moments clés (création, modifications d'entrée, initialisation de la vue, destruction) afin que vous puissiez configurer, réagir aux changements, accéder aux références de modèle et nettoyer.
+
+// Éléments essentiels du cycle de vie----
+// Quoi : Les hooks de cycle de vie sont des méthodes qu'Angular appelle à des moments clés (initialisation, modifications d'entrée, initialisation de la vue, destruction).
+// Configuration : À utiliser ngOnInitune fois les entrées définies.
+// React : Gérer les changements d'entrée dans ngOnChanges.
+// DOM prêt : À utiliser ngAfterViewInitpour accéder @ViewChildaux références.
+// Nettoyage : Libérez les minuteurs/abonnements/écouteurs dans ngOnDestroy.
+
+// import { OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
+
+// export class Demo implements OnInit, AfterViewInit, OnDestroy {
+//   @ViewChild('box') box!: ElementRef<HTMLInputElement>;
+//   intervalId: any;
+//   ngOnInit() { /* setup after inputs */ }
+//   ngAfterViewInit() { this.box.nativeElement.focus(); }
+//   ngOnDestroy() { clearInterval(this.intervalId); }
+// }
+// // Template: <input #box>
+
+// Exemple expliqué
+// ngOnInitExécutez une configuration qui nécessite des entrées déjà liées.
+// @ViewChild+ ngAfterViewInit: Accéder à l'entrée et la sélectionner uniquement après l'initialisation de la vue.
+// ngOnDestroy: Nettoyer les minuteurs/écouteurs pour éviter les fuites.
+
+// Remarques :
+// Voir aussi : Composants pour la création de vues, Modèles pour le balisage et les références, et Directives pour le rendu structurel comme *ngIfdans les exemples.
+// Évitez d'accéder au DOM dans les constructeurs.
+
+// Crochets de cycle de vie----
+// Basculer le cycle de vie : Afficher un composant (par exemple, avec *ngIf) exécute ngOnInit; le masquer exécute ngOnDestroy.
+// Effectuer/annuler des opérations : Démarrer les minuteurs/abonnements à l'initialisation, effacer/se désabonner à la destruction.
+
+// export class Child implements OnInit, OnDestroy {
+//   intervalId: any;
+//   ngOnInit() { this.intervalId = setInterval(() => {/* ... */}, 1000); }
+//   ngOnDestroy() { clearInterval(this.intervalId); }
+//   // <child-cmp *ngIf="show"></child-cmp>
+
+// Exemple expliqué
+// ngOnInit: Lance un minuteur lors de la création du composant.
+// ngOnDestroy: Efface le minuteur lorsque le composant est retiré.
+// *ngIf: L'activation/désactivation de la condition crée/détruit l'enfant, invoquant les hooks.
+
+@Component({
+  selector: 'child-cmp',
+  standalone: true,
+  template: `<p>Child active</p>`
+})
+export class Child implements OnInit, OnDestroy {
+  intervalId: any;
+  ngOnInit() {
+    console.log('Child ngOnInit');
+    this.intervalId = setInterval(() => console.log('Child alive'), 1000);
+  }
+  ngOnDestroy() {
+    console.log('Child ngOnDestroy');
+    clearInterval(this.intervalId);
+  }
+}
+
+@Component({
+  selector: 'app-root49',
+  standalone: true,
+  imports: [CommonModule, Child],
+  template: `
+    <h3>Lifecycle Hooks</h3>
+    <button (click)="toggle()">Toggle Child</button>
+    <child-cmp *ngIf="show"></child-cmp>
+  `
+})
+export class App49 {
+  show = true;
+  toggle() { this.show = !this.show; }
+}
+
+bootstrapApplication(App49);
+
+// Exemple expliqué
+// Toggle : Ce bouton permet showd'ajouter/supprimer l'enfant.
+// Hooks in action : La création de l'enfant s'exécute ngOnInit; sa suppression s'exécute ngOnDestroy.
+// Cleanup : L’effacement de l’intervalle empêche les opérations en arrière-plan après la destruction.
+// Remarques :
+
+// Cleanup required : Effacer les intervalles/délais d’expiration et se désabonnerngOnDestroy ; Utiliser le asynctube lorsque cela est possible.
+// Heavy work in hooks: : Évitez les travaux coûteux dans les hooks fréquemment appelés (par exemple, ngOnChanges); déboguer/réguler ou reporter aux services.
+// Écouteurs manuels : supprimez les écouteurs d’événements que vous ajoutez manuellement lors de la destruction, ou conservez la fonction de nettoyage renvoyée par Renderer2.
+
+//----------------Angular Lifecycle Hooks App49b-----------------------------
+@Component({
+  selector: 'child-cmp2',
+  standalone: true,
+  template: `
+    <p>Child received: {{ text }}</p>
+    <p>Last change: {{ lastPrev || 'âˆ…' }} -> {{ lastCurr || 'âˆ…' }}</p>
+  `
+})
+export class Chld {
+  @Input() text = '';
+  lastPrev = null;
+  lastCurr = null;
+  ngOnChanges(changes:any) {
+    const c = changes['text'];
+    if (c) {
+      this.lastPrev = c.previousValue ?? null;
+      this.lastCurr = c.currentValue ?? null;
+    }
+  }
+}
+
+@Component({
+  selector: 'app-root49b',
+  standalone: true,
+  imports: [Chld],
+  template: `
+    <h3>OnChanges</h3>
+    <label>Text: <input #i (input)="text=i.value" placeholder="Type here..."></label>
+    <child-cmp2 [text]="text"></child-cmp2>
+  `
+})
+export class App49b {
+  text = '';
+}
+
+bootstrapApplication(App49b);
+
+// Exemple expliqué
+// Parent → Enfant : La zone de saisie est mise à jour textdans le parent ; l'enfant la reçoit via [text].
+// Enregistrement de modification : L’enfant stocke les dernières valeurs précédentes et actuellesSimpleChanges pour l’affichage.
+// Cas limites : Gère les transitions comme undefined → valueou value → ''.
+
+// Remarques :
+// Entrées immuables : remplacez les tableaux/objets au lieu de les modifier pour garantir OnChangesl’exécution.
+// Avec OnPush : les modifications des références d’entrée déclenchent des vérifications ; les mutations sur place peuvent ne pas le faire — émettre de nouvelles références à partir des parents.
+// Inspecter les modifications : à utiliser SimpleChangespour gérer les cas limites (par exemple, valeur indéfinie).
+
+// @ViewChild('box') box!: ElementRef<HTMLInputElement>;
+// ngAfterViewInit() { this.box.nativeElement.focus(); }
+
+// Exemple expliqué
+// @Input()L'enfant déclare une entrée textà laquelle les parents peuvent se lier.
+// ngOnChanges(changes): Reçoit SimpleChangesavec previousValueet currentValuepour chaque entrée modifiée.
+// Mises à jour immuables : privilégier le remplacement des références plutôt que la modification sur place pour déclencher la détection des changements.
+
+//----------------Angular Lifecycle Hooks App49c-----------------------------
+
+@Component({
+  selector: 'app-root49c',
+  standalone: true,
+  imports: [CommonModule],
+  styles: [`
+    .panel { padding: 12px; border: 1px solid #ccc; border-radius: 6px; }
+    .row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+    input { padding: 6px 8px; }
+  `],
+  template: `
+    <h3>ViewChild & AfterViewInit</h3>
+    <div #panel class="panel">
+      <div class="row">
+        <input #box type="text" placeholder="Focused after view init" />
+        <button (click)="measure()">Measure</button>
+      </div>
+      <p>Panel size: {{ size }}</p>
+    </div>
+  `
+})
+export class App49c implements AfterViewInit {
+  @ViewChild('box') box:any; // ElementRef<HTMLInputElement>
+  @ViewChild('panel') panel:any; // ElementRef<HTMLDivElement>
+  size = '';
+
+  ngAfterViewInit() {
+    // Focus input once view is initialized, then measure panel
+    setTimeout(() => {
+      this.box?.nativeElement?.focus?.();
+      this.measure();
+    });
+  }
+
+  measure() {
+    const el = this.panel?.nativeElement;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    this.size = `${Math.round(rect.width)}Ã—${Math.round(rect.height)}`;
+  }
+}
+
+bootstrapApplication(App49c);
+
+// Exemple expliqué
+// Références multiples : Lit à la fois l'entrée box et le panel conteneur via @ViewChild.
+// Différer le travail sur le DOM : Utilisé setTimeoutpour ngAfterViewInitlaisser la vue se stabiliser avant de mesurer.
+// measure() : Lit le cadre de délimitation et formate une chaîne de taille.
+// Remarques :
+
+// N'utilisez pas le DOM dans le constructeur : la vue n'est pas prête ; effectuez les opérations DOM après ngAfterViewInit.
+// Lire trop tôt : @ViewChild c'est undefinedavant ngAfterViewInit— vérifier l'existence ou reporter le travail.
+
+
+// Initialisation et nettoyage après la visualisation
+// Accédez aux références du modèle après l'initialisation de la vue et nettoyez les ressources lorsque le composant est détruit.
+
+// // Example teardown pattern
+// sub?.unsubscribe?.();
+// clearInterval(intervalId);
+// removeListener?.();
+
+// Exemple expliqué
+// Démontage : Désabonnement, effacement des intervalles et suppression des écouteurs dans ngOnDestroy.
+// Sécurité : Un chaînage optionnel ( ?.) protège contre la perte de poignées.
+
+// Remarques :
+// Concentrez-vous et mesurez en toute sécurité : exécutez les lectures/écritures DOM après ngAfterViewInit(ou à l'intérieur setTimeoutpour laisser la vue se stabiliser).
+// Observateurs et écouteurs : Déconnectez ResizeObserver/ MutationObserveret supprimez les écouteurs d’événements manuels dans ngOnDestroy.
+// Abonnements : utilisez le asynctuyau ; si vous vous abonnez manuellement, désabonnez-vous lors de la destruction (par exemple, takeUntilDestroyed).
