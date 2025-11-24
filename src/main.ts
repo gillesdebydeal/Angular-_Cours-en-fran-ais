@@ -3495,3 +3495,244 @@ bootstrapApplication(App49c);
 // Concentrez-vous et mesurez en toute sécurité : exécutez les lectures/écritures DOM après ngAfterViewInit(ou à l'intérieur setTimeoutpour laisser la vue se stabiliser).
 // Observateurs et écouteurs : Déconnectez ResizeObserver/ MutationObserveret supprimez les écouteurs d’événements manuels dans ngOnDestroy.
 // Abonnements : utilisez le asynctuyau ; si vous vous abonnez manuellement, désabonnez-vous lors de la destruction (par exemple, takeUntilDestroyed).
+
+
+//----------------Style Angular App50-----------------------------
+
+// Le style dans Angular utilise des liaisons classe/style dans les modèles et du CSS à portée de composant pour des interfaces utilisateur maintenables et compatibles avec les thèmes.
+
+// Les essentiels du style----
+// Liaisons : Utilisez [class.foo]/ [ngClass]pour les classes et [style.prop]/ [ngStyle]pour les styles.
+// Thèmes : Modifiez les variables CSS pour basculer entre le mode clair/sombre et les accents.
+// Encapsulation : Les styles des composants sont limités par défaut ; utilisez `<script>` :hostet :host-context()`<style>` pour le style de l’hôte/du thème.
+
+// <div [class.active]="isActive" [ngClass]="{ big: big }" [style.color]="color" [ngStyle]="{ padding: pad + 'px' }">...</div>
+
+
+// Conseil : Utilisez les liaisons de classes plutôt que les styles en ligne pour faciliter la maintenance.
+// Importer CommonModulepour ngClass/ ngStyledans les composants autonomes.
+// Utilisez les variables CSS pour implémenter efficacement les bascules de thème.
+// Encapsulation : les styles des composants sont limités par défaut.
+// À utiliser :hostpour styliser la racine du composant et :host-context(.theme-dark)réagir à un thème parent.
+
+// Style de base----
+
+// <div class="box"
+//   [class.highlight]="highlight"
+//   [ngClass]="{ big: big }"
+//   [style.color]="color"
+//   [style.borderColor]="color">...</div>
+
+// À utiliser [class.foo]pour les commutateurs booléens simples et [ngClass]lors de l'application de plusieurs classes.
+// Utilisez des classes pour une apparence réutilisable.
+// À utiliser [style.prop]pour des valeurs numériques ponctuelles ou dynamiques (comme la couleur, la largeur, le remplissage).
+// Conservez les styles complexes dans les classes CSS.
+
+// Exemple
+@Component({
+  selector: 'app-root50',
+  standalone: true,
+  imports: [CommonModule],
+  styles: [`
+    .box { padding: 12px; border: 2px solid #ccc; margin-top: 8px; border-radius: 6px; }
+    .highlight { background: #fffa8b; }
+    .big { font-size: 24px; }
+    .toolbar button { margin-right: 6px; }
+  `],
+  template: `
+    <h3>Styling</h3>
+    <div class="toolbar">
+      <button (click)="toggleHighlight()">Toggle Highlight</button>
+      <button (click)="toggleBig()">Toggle Big</button>
+      <button (click)="setColor('crimson')">Crimson</button>
+      <button (click)="setColor('seagreen')">Green</button>
+      <button (click)="setColor('royalblue')">Blue</button>
+    </div>
+
+    <div class="box"
+      [class.highlight]="highlight"
+      [ngClass]="{ big: big }"
+      [style.color]="color"
+      [style.borderColor]="color">
+      Styled box
+    </div>
+  `
+})
+export class App50 {
+  highlight = false;
+  big = false;
+  color = 'royalblue';
+
+  toggleHighlight() { this.highlight = !this.highlight; }
+  toggleBig() { this.big = !this.big; }
+  setColor(c:any) { this.color = c; }
+}
+
+bootstrapApplication(App50);
+
+// Exemple expliqué
+// Liaisons de classes : Utilise [class.highlight] et [ngClass] pour appliquer des classes conditionnelles.
+// Liaisons de styles : Utilise [style.color] et [style.borderColor] pour définir les styles en ligne dynamiques.
+// Boutons de contrôle : Permet à l'utilisateur de modifier les styles via des boutons dans la barre d'outils.
+// Styles de composant : Définit des styles CSS encapsulés pour le composant.
+
+// [class.highlight]: Inverse la highlightclasse avec un booléen.
+// [ngClass]: Applique plusieurs classes d'un objet (par exemple, { big: big }).
+// [style.color]/ [style.borderColor]: Lier les propriétés de style à l'élément courant color.
+// Barre d'outils : Les boutons mettent à jour l'état des composants pour illustrer les liaisons.
+
+// Liaisons sur la classe littérale : leur utilisation class="..."conjointe [ngClass]permet de remplacer les classes.
+// Utilisez [class.foo]/ [ngClass]pour les bascules prévisibles.
+// Valeurs booléennes : évitez les booléens de type chaîne de caractères comme [class.active]="'false'".
+// Lier les booléens réels : [class.active]="isActive".
+// Importez CommonModule : ngClass / ngStylevivez dans CommonModulepour les composants autonomes.
+
+
+
+//----------------Style dynamique App51-----------------------------
+
+// <div [ngClass]="{ fancy: fancy, rounded: rounded }"
+//      [ngStyle]="{ color: color, padding: pad + 'px' }">...</div>
+
+// La liaison bidirectionnelle avec commandes vous permet de modifier les styles en direct.
+// [ngClass]Permet de basculer les classes en fonction de valeurs booléennes et [ngStyle]de définir plusieurs propriétés de style simultanément.
+
+// Conseil : Pour des performances et une clarté optimales, veillez à ce que les objets de style soient petits et ciblés.
+// Privilégiez les classes permettant des changements visuels plus importants.
+
+// Exemple
+@Component({
+  selector: 'app-root51',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  styles: [`
+    .box { border: 2px solid #ccc; margin-top: 12px; border-radius: 6px; transition: all .15s ease-in-out; }
+    .fancy { box-shadow: 0 2px 8px rgba(0,0,0,.15); background: #f9fbff; }
+    .rounded { border-radius: 14px; }
+    .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .toolbar label { display: inline-flex; align-items: center; gap: 6px; }
+  `],
+  template: `
+    <h3>Dynamic Styling</h3>
+
+    <div class="toolbar">
+      <label><input type="checkbox" [(ngModel)]="fancy"> Fancy</label>
+      <label><input type="checkbox" [(ngModel)]="rounded"> Rounded</label>
+      <label>Color <input type="color" [(ngModel)]="color"></label>
+      <label>Padding <input type="range" min="0" max="40" [(ngModel)]="padding"> {{ padding }}px</label>
+      <label>Font Size <input type="range" min="12" max="36" [(ngModel)]="fontSize"> {{ fontSize }}px</label>
+    </div>
+
+    <div class="box"
+      [ngClass]="{ fancy: fancy, rounded: rounded }"
+      [ngStyle]="{
+        color: color,
+        borderColor: color,
+        padding: padding + 'px',
+        fontSize: fontSize + 'px'
+      }">
+      Styled box
+    </div>
+  `
+})
+export class App51 {
+  fancy = true;
+  rounded = false;
+  color = '#4169e1';
+  padding = 12;
+  fontSize = 18;
+}
+
+bootstrapApplication(App51);
+
+// Exemple expliqué
+// [(ngModel)]Liaison bidirectionnelle des contrôles de formulaire aux champs des composants.
+// [ngClass]: Bascules fancy/ roundedbasées sur des booléens.
+// [ngStyle]: Définit plusieurs propriétés de style simultanément à partir de l'état du composant.
+
+// Limitez la taille de ngStyle : les objets de style en ligne volumineux deviennent difficiles à gérer.
+// Déplacez la plupart des styles dans des classes CSS et ne liez que les éléments dynamiques.
+
+
+//----------------Style Encapsulation App52-----------------------------
+
+// Les styles des composants sont par défaut limités à leur élément hôte.
+// Utilisez :host-le :host-context()pour un style adapté à l'hôte et au thème.
+
+// Modes : le mode par défaut est Emulated.
+// À utiliser Noneavec parcimonie pour les styles globaux (par exemple, les remplacements de styles tiers).
+// ShadowDomisole complètement les styles.
+
+// Style de l'hôte : à utiliser :hostplutôt que de sélectionner des balises conteneurs.
+// Combinez avec des classes sur l'hôte pour les variantes (par exemple, :host(.dense)).
+
+// Contexte du thème : à utiliser :host-context(.theme-dark)pour s’adapter aux thèmes parents sans fuite de CSS globale.
+// Évitez les sélecteurs imbriqués : ne vous fiez pas aux .parent .childchaînes à l’intérieur des composants.
+// Exposez plutôt les jetons via des variables CSS.
+
+// Thème avec variables CSS
+
+// <div [class.theme-dark]="dark" class="toolbar">
+//   <button (click)="dark = !dark">Toggle {{ dark ? 'Light' : 'Dark' }}</button>
+//   <button (click)="setAccent('#e91e63')">Pink</button>
+//   <button (click)="setAccent('#00b894')">Green</button>
+//   <button (click)="setAccent('#ff9800')">Orange</button>
+//   <span class="swatch" [style.background]="accent"></span>
+// </div>
+
+// <div class="box" [style.--accent]="accent">
+//   This box follows the current theme and accent color.
+// </div>
+
+// Les variables CSS sont comme des pots de peinture que vous pouvez intervertir lors de l'exécution.
+// Basculez une classe pour changer de compartiment (clair/sombre) et liez la variable d'accentuation pour des changements de thème instantanés.
+// Utilisez des variables pour les couleurs, l'espacement et les ombres afin que les composants puissent réagir aux changements de thème sans modification du code.
+
+// Exemple
+
+@Component({
+  selector: 'app-root52',
+  standalone: true,
+  imports: [CommonModule],
+  styles: [`
+    :host { --bg: #ffffff; --fg: #222; --accent: #4169e1; }
+    .theme-dark { --bg: #121212; --fg: #eaeaea; --accent: #4f8cff; }
+    .toolbar { display: flex; gap: 8px; align-items: center; }
+    .swatch { width: 18px; height: 18px; border-radius: 50%; border: 1px solid #ccc; display: inline-block; vertical-align: middle; }
+    .box { margin-top: 10px; padding: 14px; border-radius: 8px; border: 2px solid var(--accent); background: var(--bg); color: var(--fg); transition: all .15s ease-in-out; }
+    button { padding: 6px 10px; }
+  `],
+  template: `
+    <h3>Theme with CSS Variables</h3>
+    <div [class.theme-dark]="dark" class="toolbar">
+      <button (click)="dark = !dark">Toggle {{ dark ? 'Light' : 'Dark' }}</button>
+      <button (click)="setAccent('#e91e63')">Pink</button>
+      <button (click)="setAccent('#00b894')">Green</button>
+      <button (click)="setAccent('#ff9800')">Orange</button>
+      <span class="swatch" [style.background]="accent"></span>
+    </div>
+
+    <div class="box" [style.--accent]="accent">
+      This box follows the current theme and accent color.
+    </div>
+  `
+})
+export class App52 {
+  dark = false;
+  accent = '#4169e1';
+
+  setAccent(c: string) { this.accent = c; }
+}
+
+bootstrapApplication(App52);
+
+// Exemple expliqué
+// Jetons (token) de thème : les variables CSS (par exemple, --bg, --fg, --accent) définissent le thème.
+// Bascule : L'ajout de cette touche theme-darkà la barre d'outils inverse les valeurs des variables.
+// [style.--accent]: Lie une propriété CSS personnalisée ; la boîte la lit via var(--accent).
+
+// N’utilisez pas de couleurs codées en dur : lier des couleurs littérales (par exemple, [style.color]="'red'") nuit à la thématique.
+// Utilisez les variables et les classes CSS.
+// Gérez soigneusement la portée des variables : conservez les variables de thème au niveau de l’hôte du composant ou d’un conteneur de thème de niveau supérieur afin d’éviter les conflits.
+// Respectez les préférences de l'utilisateur : utilisez cette option @media (prefers-color-scheme: dark)pour définir une valeur par défaut raisonnable, puis autorisez la bascule.
+// Jetons de conception : définissez des jetons sémantiques (par exemple, --surface, --text, --accent) et référencez-les dans les composants pour une thématique cohérente.
